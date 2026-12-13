@@ -1,41 +1,19 @@
 # FR24 → SimBrief
 
-Static web app that pulls FlightRadar24 flight details (via the upstream API) and opens **SimBrief** dispatch with sensible defaults—without ads or trackers.
+Paste a FlightRadar24 link, get a filled-in SimBrief dispatch page. No ads or trackers.
 
-**Live site (GitHub Pages):**  
-https://bigtajine.github.io/fr24tosimbrief-enhanced/
+https://bigtajine.github.io/fr24tosimbrief/
 
-## What this fork aims to fix
+- Flight number, airline code and callsign go in the right SimBrief fields
+- US airlines get lbs
+- Route finder by airline, aircraft range and flight length
 
-This project aims to **correct mistakes and gaps** in how FR24-style workflows send data to SimBrief—for example:
+Flight data and history come from the `fr24tosimbrief.com` API. To use your own, change the URLs in `docs/index.html`.
 
-- **Flight identity:** Uses numeric **`fltnum`**, **IATA `airline`**, and **`callsign`** (ICAO-style) instead of mixing marketing flight numbers or ICAO-only airline codes into the wrong fields.
-- **US carriers:** Adds **`units=LBS`** for US-flag airlines when generating dispatch links so weights match typical US ops (country from FR24 when present, plus a curated US ICAO list as fallback).
-- **Privacy / UX:** Removes third-party advertising scripts and unnecessary trackers from the mirrored UI.
-
-Upstream flight/history APIs still point at **`fr24tosimbrief.com`** from this build; if you self-host APIs later, adjust those URLs in `docs/index.html`.
-
-## Repo layout
-
-| Path | Purpose |
-|------|--------|
-| `docs/` | GitHub Pages root (`index.html`, vendored Leaflet, `robots.txt`, `.nojekyll`) |
-
-## Local preview
-
-From the repo root:
+## Run locally
 
 ```bash
-cd docs
-python -m http.server 8080
+python -m http.server 8080 --directory docs
 ```
 
-Open http://localhost:8080/
-
-## Deploy
-
-Pages is configured to publish from the **`docs`** folder on **`main`**. Push to `main` to refresh the live site.
-
-## License / attribution
-
-Flight data concepts tie to FlightRadar24; OFP generation is via SimBrief. Respect their terms of use when integrating or extending.
+GitHub Pages serves `docs/` from `main`. Map data © OpenStreetMap contributors.

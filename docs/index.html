@@ -3,47 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="FR24 to SimBrief — convert FlightRadar24 flight data to SimBrief OFP format instantly. Fetch live flight info and generate operational flight plans.">
+<meta name="description" content="Paste a FlightRadar24 link and open a pre-filled SimBrief dispatch.">
 <meta name="keywords" content="FlightRadar24, SimBrief, OFP, flight planning, flight data, pilot tools">
-<meta property="og:title" content="FR24 to SimBrief — OFP Generator">
+<meta property="og:title" content="FR24 to SimBrief">
 <meta property="og:description" content="Convert FlightRadar24 flight data to SimBrief OFP format instantly. Fetch live flight info and generate operational flight plans.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>✈️</text></svg>">
-<title>FR24 to SimBrief — OFP Generator</title>
+<title>FR24 to SimBrief</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css">
 <script src="vendor/leaflet/leaflet.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d1117;
-    --bg-card: #161b22;
-    --bg-input: #0d1117;
-    --border: #30363d;
-    --text: #e6edf3;
-    --text-muted: #8b949e;
-    --accent: #58a6ff;
-    --accent-hover: #79b8ff;
-    --accent-bg: rgba(88,166,255,0.08);
-    --success: #3fb950;
-    --error: #f85149;
-    --warning: #d29922;
-    --shadow: 0 1px 3px rgba(0,0,0,0.3);
-    --radius: 8px;
+    --bg: #0b1220; --bg-card: #131c2e; --bg-input: #0e1626; --border: #28344a;
+    --text: #e8eef7; --text-muted: #9aa8bd;
+    --accent: #60a5fa; --accent-hover: #93c5fd; --accent-bg: rgba(96,165,250,0.12); --on-accent: #06142b;
+    --success: #4ade80; --error: #f87171; --warning: #fbbf24;
+    --shadow: none; --radius: 10px;
+    --display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
   }
 
   [data-theme="light"] {
-    --bg: #f6f8fa;
-    --bg-card: #ffffff;
-    --bg-input: #f6f8fa;
-    --border: #d0d7de;
-    --text: #1f2328;
-    --text-muted: #656d76;
-    --accent: #0969da;
-    --accent-hover: #0550ae;
-    --accent-bg: rgba(9,105,218,0.06);
-    --success: #1a7f37;
-    --error: #cf222e;
-    --warning: #9a6700;
-    --shadow: 0 1px 3px rgba(31,35,40,0.12);
+    --bg: #f4f7fb; --bg-card: #ffffff; --bg-input: #ffffff; --border: #cbd5e1;
+    --text: #0f172a; --text-muted: #475569;
+    --accent: #1d4ed8; --accent-hover: #1e3a8a; --accent-bg: rgba(29,78,216,0.08); --on-accent: #ffffff;
+    --success: #15803d; --error: #b91c1c; --warning: #92400e;
+    --shadow: none;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -199,7 +187,7 @@
 
   .btn-primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .btn-primary:hover { background: var(--accent-hover); }
@@ -224,7 +212,7 @@
     font-weight: 600;
     margin-top: 8px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     border: none;
     border-radius: 6px;
     cursor: pointer;
@@ -503,6 +491,7 @@
     height: 260px;
     background: var(--bg-input);
   }
+  [data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
   .map-label {
     font-size: 11px;
     font-weight: 700;
@@ -676,7 +665,7 @@
     font-weight: 600;
     cursor: pointer;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     transition: all 0.15s;
   }
 
@@ -750,7 +739,7 @@
     top: -4px;
     right: -4px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     font-size: 9px;
     font-weight: 700;
     min-width: 16px;
@@ -957,7 +946,7 @@
     border: 1px solid var(--accent);
     border-radius: 6px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -1357,6 +1346,63 @@
     .manual-grid { grid-template-columns: 1fr; }
     .options-grid { grid-template-columns: 1fr; }
   }
+
+  /* Type and surfaces */
+  .logo h1 { font-size: 20px; font-weight: 700; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+  .card { box-shadow: var(--shadow); }
+  .airport-code { font-family: var(--mono); font-size: 34px; letter-spacing: 0.06em; }
+  .info-label, .route-header h2, .card h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.1em; }
+  .info-value, input, .map-label { font-family: var(--mono); }
+  button { transition: background-color .15s cubic-bezier(.2,.7,.2,1), border-color .15s cubic-bezier(.2,.7,.2,1), transform .15s cubic-bezier(.2,.7,.2,1); }
+  button:active { transform: translateY(1px); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* Laws of UX: larger targets, one obvious choice, grouped controls */
+  .container { max-width: 760px; }
+  .lede { font-family: var(--display); font-size: 30px; line-height: 1.15; margin-bottom: 20px; }
+  header { margin-bottom: 28px; }
+  header .help-btn { width: auto; height: 40px; border-radius: var(--radius); padding: 0 14px; gap: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  .theme-btn { width: 32px; height: 32px; }
+  .tabs { padding: 4px; }
+  .tab { min-height: 46px; font-size: 15px; font-weight: 600; }
+  .tab.active { background: var(--accent); color: var(--on-accent); }
+  .card-title, .field-label, .option-field label, .userid-section label { font-size: 14px; color: var(--text); text-transform: none; letter-spacing: 0; }
+  input[type="text"], input[type="number"] { min-height: 48px; font-size: 15px; }
+  .btn, .length-btn { min-height: 44px; font-size: 14px; }
+  .btn-primary, .btn-generate { min-height: 52px; font-size: 16px; font-weight: 700; padding-left: 28px; padding-right: 28px; }
+  .hint { font-size: 14px; color: var(--text-muted); margin-top: 12px; }
+  .no-repeat-row { margin: 0 0 18px; }
+  .more { margin-top: 14px; }
+  .more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 14px; }
+  .more summary::before { content: "+"; font-family: var(--mono); }
+  .more[open] summary::before { content: "-"; }
+  footer { font-size: 13px; }
+  @media (max-width: 600px) {
+    .lede { font-size: 24px; }
+    .btn-label { display: none; }
+    .logo h1 { font-size: 17px; white-space: nowrap; }
+    #helpBtn::after { content: "?"; }
+    header .help-btn { padding: 0 12px; min-width: 40px; }
+    header { gap: 10px; }
+    .logo { gap: 8px; }
+    .logo h1 { font-size: 15px; }
+    .theme-btn { width: 28px; }
+    .length-selector { flex-wrap: wrap; }
+    .length-btn { flex-basis: 45%; }
+  }
+
+  .steps { display: flex; gap: 8px; list-style: none; margin-bottom: 20px; counter-reset: s; }
+  .steps li { flex: 1; counter-increment: s; font-size: 13px; color: var(--text-muted); border-top: 3px solid var(--border); padding-top: 8px; }
+  .steps li::before { content: counter(s) ". "; }
+  .steps li.done, .steps li[aria-current] { color: var(--text); border-color: var(--accent); }
+  label.card-title { display: block; }
+  .map-label { color: #0f172a; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  [data-theme="dark"] .map-label { color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  button, summary, [role="switch"], .theme-toggle { cursor: pointer; }
+  /* same fonts as bigtajine.github.io/cv */
+  body, body * { font-family: 'DM Sans', system-ui, sans-serif !important; }
 </style>
 </head>
 <body>
@@ -1373,14 +1419,15 @@
     <div class="header-controls">
       <button class="help-btn" id="historyBtn" onclick="openHistory()" title="Flight History" style="position:relative;">
         <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 3.5a.5.5 0 00-1 0V8a.5.5 0 00.252.434l3.5 2a.5.5 0 00.496-.868L8 7.71V3.5z"/><path d="M8 16A8 8 0 118 0a8 8 0 010 16zm7-8A7 7 0 101 8a7 7 0 0014 0z"/></svg>
+        <span class="btn-label">History</span>
         <span id="historyBadge" class="history-badge hidden">0</span>
       </button>
-      <button class="help-btn" id="helpBtn" onclick="toggleHelp()" title="Help">?</button>
+      <button class="help-btn" id="helpBtn" onclick="toggleHelp()" title="Help"><span class="btn-label">Help</span></button>
       <div class="theme-toggle" id="themeToggle">
-        <button class="theme-btn" id="darkBtn" title="Dark mode">
+        <button class="theme-btn" id="darkBtn" title="Dark mode" aria-label="Dark mode">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 .278a.768.768 0 01.08.858 7.208 7.208 0 00-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 01.81.316.733.733 0 01-.031.893A8.349 8.349 0 018.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 016 .278z"/></svg>
         </button>
-        <button class="theme-btn" id="lightBtn" title="Light mode">
+        <button class="theme-btn" id="lightBtn" title="Light mode" aria-label="Light mode">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.5.5 0 01.5.5v2a.5.5 0 01-1 0v-2A.5.5 0 018 0zm0 13a.5.5 0 01.5.5v2a.5.5 0 01-1 0v-2A.5.5 0 018 13zm8-5a.5.5 0 01-.5.5h-2a.5.5 0 010-1h2a.5.5 0 01.5.5zM3 8a.5.5 0 01-.5.5h-2a.5.5 0 010-1h2A.5.5 0 013 8zm10.657-5.657a.5.5 0 010 .707l-1.414 1.414a.5.5 0 11-.707-.707l1.414-1.414a.5.5 0 01.707 0zm-9.193 9.193a.5.5 0 010 .707L3.05 13.657a.5.5 0 01-.707-.707l1.414-1.414a.5.5 0 01.707 0zm9.193 2.121a.5.5 0 01-.707 0l-1.414-1.414a.5.5 0 01.707-.707l1.414 1.414a.5.5 0 010 .707zM4.464 4.465a.5.5 0 01-.707 0L2.343 3.05a.5.5 0 11.707-.707l1.414 1.414a.5.5 0 010 .708z"/></svg>
         </button>
       </div>
@@ -1391,7 +1438,7 @@
   <div class="modal-overlay" id="helpModal">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="helpTitle">How to Use — FR24 Link</h2>
+        <h2 id="helpTitle">How to use: FR24 Link</h2>
         <button class="modal-close" onclick="toggleHelp()">&times;</button>
       </div>
       <div class="modal-body">
@@ -1399,89 +1446,66 @@
         <!-- FR24 Help -->
         <div id="helpFr24">
           <div class="help-section">
-            <h3><span class="step-num">1</span> Get a Flight from FR24</h3>
-            <p>Go to <strong>flightradar24.com</strong>, click on any active flight on the map, and copy the URL from your browser's address bar. It will look something like:<br>
-            <code style="color:var(--accent);font-size:12px;">flightradar24.com/UAL123/3a4b5c6d</code></p>
+            <h3><span class="step-num">1</span> Copy a flight link</h3>
+            <p>On flightradar24.com, open a live flight and copy the URL: <code style="color:var(--accent);font-size:12px;">flightradar24.com/UAL123/3a4b5c6d</code></p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">2</span> Using Past / Historic Flights</h3>
-            <p>You can also use <strong>past flights</strong> from FR24's flight history. To do this:</p>
-            <p style="margin-top:6px;">1. Search for a flight number on FR24 (e.g. AS219)<br>
-            2. You'll land on the flight history page showing a list of past flights<br>
-            3. Click <strong>Play</strong> on the flight (date/row) you want<br>
-            4. Copy the URL of the playback page</p>
-            <p style="margin-top:6px;"><code style="color:var(--accent);font-size:12px;">flightradar24.com/data/playback/<strong>3edadac6</strong></code></p>
-            <p style="margin-top:6px;color:var(--text-muted);font-size:0.9em;"><strong>Important:</strong> A link like <code style="font-size:11px;">flightradar24.com/data/flights/as219</code> is the history page, not a specific flight. Also note that very old flights may no longer have data available.</p>
+            <h3><span class="step-num">2</span> Or use a past flight</h3>
+            <p>Open the flight number's history, press Play on a date and copy that URL: <code style="color:var(--accent);font-size:12px;">flightradar24.com/data/playback/3edadac6</code>. The history list page itself will not work, and very old flights may have no data.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">3</span> Paste and Fetch</h3>
-            <p>Paste the link into the input field and click <strong>Fetch</strong>. The tool will pull the flight's origin, destination, aircraft type, airline, and registration automatically. This works for both live and historic flight links.</p>
+            <h3><span class="step-num">3</span> Fetch</h3>
+            <p>Paste the link and click <strong>Fetch</strong>.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">4</span> Override Aircraft Type (Optional)</h3>
-            <p>Want to fly a different aircraft than what's on FR24? Toggle on <strong>Override aircraft type</strong> and search from 150+ aircraft including freighters like the B77F. Type an ICAO code (B77W, B77F) or name (777) to search.</p>
-          </div>
-
-          <div class="help-divider"></div>
-
-          <div class="help-section">
-            <h3><span class="step-num">5</span> Set OFP Options (Optional)</h3>
-            <p>Your <strong>SimBrief Pilot ID</strong> is optional — SimBrief will still generate an OFP without it using default values. If you enter your Pilot ID, SimBrief will use your saved preferences (default weights, fuel settings, etc.) for a more personalized flight plan. You can also set an alternate airport, cost index, cruise flight level, and passenger count. Leave any field blank for SimBrief to auto-calculate.</p>
+            <h3><span class="step-num">4</span> Change the aircraft (optional)</h3>
+            <p>Turn on <strong>Override aircraft type</strong> and search by ICAO code or name.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">6</span> Generate OFP</h3>
-            <p>Click <strong>Generate OFP via SimBrief</strong>. This opens SimBrief's dispatch page pre-filled with all your flight parameters. Review and click Generate on SimBrief to get your full Operational Flight Plan.</p>
+            <h3><span class="step-num">5</span> Set options (optional)</h3>
+            <p>Blank fields are calculated by SimBrief. A Pilot ID applies your saved weight and fuel settings and is remembered.</p>
           </div>
 
-          <div class="help-divider"></div>
-
-          <div class="help-tip">
-            <strong>Tip:</strong> Your SimBrief Pilot ID is optional but saved between visits so you only need to enter it once. It pre-fills your saved weight, fuel, and dispatch preferences for a more accurate OFP. You can find your Pilot ID in your SimBrief account settings.
+          <div class="help-section">
+            <h3><span class="step-num">6</span> Generate</h3>
+            <p><strong>Generate OFP via SimBrief</strong> opens dispatch with the fields filled in.</p>
           </div>
         </div>
 
         <!-- Flight Finder Help -->
         <div id="helpFinder" class="hidden">
           <div class="help-section">
-            <h3><span class="step-num">1</span> Choose an Airline (Optional)</h3>
-            <p>Search from <strong>530+ airlines</strong> by name, ICAO code, or IATA code. When selected, the destination will be chosen from airports that airline actually flies to in the real world. Leave it blank for a random destination based on aircraft range.</p>
+            <h3><span class="step-num">1</span> Airline (optional)</h3>
+            <p>Search by name, ICAO or IATA. Destinations then come from that airline's routes.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">2</span> Pick Your Aircraft</h3>
-            <p>Search from <strong>150+ aircraft</strong> by ICAO code or name — from GA singles to widebody freighters like the B77F. The tool uses each aircraft's real-world range to pick realistic destinations. You'll see the aircraft's approximate range after selecting.</p>
+            <h3><span class="step-num">2</span> Aircraft</h3>
+            <p>Search by ICAO code or name. Its range limits the destinations.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">3</span> Set Departure Airport</h3>
-            <p>Enter an ICAO airport code (e.g. KJFK, EGLL) or click <strong>Random</strong> to get a random airport from <strong>800 worldwide</strong>. The random button picks airports appropriate for your aircraft size — small fields for GA, large internationals for widebodies.</p>
+            <h3><span class="step-num">3</span> Departure</h3>
+            <p>Enter an ICAO code or click <strong>Random</strong>.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">4</span> Choose Flight Length</h3>
-            <p>Select a preferred flight length: <strong>Short</strong> (&lt;2h), <strong>Medium</strong> (2-5h), <strong>Long</strong> (&gt;5h), or <strong>Any</strong>. The tool filters destinations to match your preference within the aircraft's range.</p>
-          </div>
-
-          <div class="help-divider"></div>
-
-          <div class="help-section">
-            <h3><span class="step-num">5</span> Find Routes</h3>
-            <p>Click <strong>Find Routes</strong> to get 4 route suggestions with a map preview. Pick your favourite, or hit Shuffle for new options. Once you select a route, you can generate the OFP.</p>
+            <h3><span class="step-num">4</span> Flight length</h3>
+            <p>Short (under 2h), Medium (2 to 5h), Long (over 5h) or Any.</p>
           </div>
 
           <div class="help-section">
-            <h3><span class="step-num">6</span> Set OFP Options &amp; Generate</h3>
-            <p>Optionally add your <strong>SimBrief Pilot ID</strong> for personalized fuel/weight settings, set an alternate airport, cost index, cruise FL, or passenger count. Then click <strong>Generate OFP via SimBrief</strong> to open your flight plan.</p>
+            <h3><span class="step-num">5</span> Find routes</h3>
+            <p>Pick one of 4 suggestions, or click Shuffle for new ones.</p>
           </div>
 
-          <div class="help-divider"></div>
-
-          <div class="help-tip">
-            <strong>How destinations work:</strong> If you pick an airline, destinations come from their real-world route network (460+ airlines mapped). Without an airline, the tool picks from 800 airports worldwide, filtered by your aircraft's range, size class, and flight length preference. Click <strong>Find Routes</strong> to see 4 options at once on a map, then pick the one you like or hit Shuffle for more.
+          <div class="help-section">
+            <h3><span class="step-num">6</span> Generate</h3>
+            <p>Set any OFP options, then click <strong>Generate OFP via SimBrief</strong>.</p>
           </div>
         </div>
 
@@ -1489,15 +1513,21 @@
     </div>
   </div>
 
+  <p class="lede">Turn a real flight into a SimBrief plan.</p>
+
+  <ol class="steps" id="steps" aria-label="Progress">
+    <li aria-current="step">Pick a flight</li><li>Check the details</li><li>Open in SimBrief</li>
+  </ol>
+
   <!-- Input Mode Tabs -->
   <div class="tabs">
-    <button class="tab active" data-tab="fr24">FR24 Link</button>
-    <button class="tab" data-tab="finder">Flight Finder</button>
+    <button class="tab active" data-tab="fr24">From a flight link</button>
+    <button class="tab" data-tab="finder">Find me a route</button>
   </div>
 
   <!-- FR24 Link Input -->
   <div class="card" id="fr24Tab">
-    <div class="card-title">Paste FlightRadar24 Link</div>
+    <label class="card-title" for="fr24Link">Paste a FlightRadar24 link</label>
     <div class="input-group">
       <input type="text" id="fr24Link" placeholder="https://www.flightradar24.com/UAL123/abc12345" autocomplete="off" spellcheck="false">
       <button class="btn btn-primary" id="fetchBtn" onclick="fetchFlight()">
@@ -1505,19 +1535,23 @@
         <div class="spinner hidden" id="fetchSpinner"></div>
       </button>
     </div>
+    <p class="hint">Open a flight on flightradar24.com and copy the address. Pasting it here fetches it.</p>
     <div class="status" id="fetchStatus"></div>
   </div>
 
   <!-- Flight Finder -->
+  <div class="card hidden" id="finderTab">
+    <div class="card-title">Build your flight</div>
+
   <!-- No-repeat toggle (Finder only) -->
   <div class="no-repeat-row hidden" id="noRepeatRow">
-    <span class="nr-icon">&#128257;</span>
+    
     <label onclick="toggleNoRepeat()">
       Avoid repeat routes
       <span class="nr-sub">Suggestions skip routes you've already flown</span>
     </label>
     <button class="nr-help-btn" onclick="toggleNrHelp()" title="How flight history works">?</button>
-    <div class="toggle-sw" id="noRepeatToggle" onclick="toggleNoRepeat()">
+    <div class="toggle-sw" id="noRepeatToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Avoid repeat routes" onclick="toggleNoRepeat()">
       <div class="knob"></div>
     </div>
   </div>
@@ -1530,12 +1564,10 @@
     <em>Note: A SimBrief Pilot ID is required for history to sync across devices. Without one, history is stored locally in your browser.</em>
   </div>
 
-  <div class="card hidden" id="finderTab">
-    <div class="card-title">Build Your Flight</div>
 
     <!-- Airline -->
     <div class="finder-field">
-      <label class="field-label">Airline (Optional)</label>
+      <label for="finderAirline" class="field-label">Airline (Optional)</label>
       <div class="search-select">
         <input type="text" id="finderAirline" placeholder="Search airlines... (e.g. United, Delta, BA)" oninput="filterFinderAirlines()" onfocus="filterFinderAirlines()" autocomplete="off">
         <div class="search-dropdown" id="airlineDropdown"></div>
@@ -1544,7 +1576,7 @@
 
     <!-- Aircraft -->
     <div class="finder-field">
-      <label class="field-label">Aircraft Type</label>
+      <label for="finderAircraft" class="field-label">Aircraft Type</label>
       <div class="search-select">
         <input type="text" id="finderAircraft" placeholder="Search aircraft... (e.g. 737, A320, CRJ)" oninput="filterFinderAircraft()" onfocus="filterFinderAircraft()" autocomplete="off">
         <div class="search-dropdown" id="finderAcDropdown"></div>
@@ -1554,7 +1586,7 @@
 
     <!-- Departure Airport -->
     <div class="finder-field">
-      <label class="field-label">Departure Airport (ICAO)</label>
+      <label for="finderDept" class="field-label">Departure Airport (ICAO)</label>
       <div class="input-group">
         <input type="text" id="finderDept" placeholder="KJFK" maxlength="4" style="text-transform:uppercase" autocomplete="off">
         <button class="btn btn-secondary btn-random" onclick="randomDeptAirport()" title="Pick a random major airport">
@@ -1584,13 +1616,13 @@
 
   <!-- Route Suggestions -->
   <div class="route-suggestions hidden" id="routeSuggestions">
-    <div class="route-header"><h2>🗺️ Route Suggestions</h2></div>
+    <div class="route-header"><h2>Route suggestions</h2></div>
     <div class="route-subtitle" id="routeSubtitle"></div>
     <div id="routeSuggestionsMap"></div>
     <div class="route-list" id="routeList"></div>
     <div class="route-actions">
       <button class="btn-use-route" onclick="useSelectedRoute()">Use Selected Route</button>
-      <button class="btn-shuffle" onclick="shuffleRoutes()">🔄 Shuffle</button>
+      <button class="btn-shuffle" onclick="shuffleRoutes()">Shuffle</button>
     </div>
   </div>
 
@@ -1635,7 +1667,7 @@
     <div class="override-section" id="overrideWrapper">
       <div class="override-header">
         <span class="override-label">Override aircraft type for OFP</span>
-        <div class="toggle-switch" id="overrideToggle" onclick="toggleOverride()"></div>
+        <div class="toggle-switch" id="overrideToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Override aircraft type" onclick="toggleOverride()"></div>
       </div>
       <div class="hidden" id="overrideSection">
         <div class="search-select">
@@ -1651,30 +1683,32 @@
 
   <!-- SimBrief Options -->
   <div class="card hidden fade-in" id="optionsCard">
-    <div class="card-title">OFP Options</div>
+    <div class="card-title">Flight plan options</div>
 
     <div class="userid-section">
-      <label>SimBrief Pilot ID or Username (Optional)</label>
-      <input type="text" id="simbriefUser" placeholder="Optional — enter for personalized fuel/weight settings">
+      <label for="simbriefUser">SimBrief Pilot ID or Username (Optional)</label>
+      <input type="text" id="simbriefUser" placeholder="Optional, loads your fuel and weight settings">
     </div>
+    <details class="more"><summary>Alternate, cost index, cruise level, passengers</summary>
     <div class="options-grid">
       <div class="option-field">
-        <label>Alternate Airport (ICAO)</label>
+        <label for="altnAirport">Alternate Airport (ICAO)</label>
         <input type="text" id="altnAirport" placeholder="Auto" maxlength="4" style="text-transform:uppercase">
       </div>
       <div class="option-field">
-        <label>CI (Cost Index)</label>
+        <label for="costIndex">CI (Cost Index)</label>
         <input type="number" id="costIndex" placeholder="Auto" min="0" max="999">
       </div>
       <div class="option-field">
-        <label>Cruise FL</label>
+        <label for="cruiseFL">Cruise FL</label>
         <input type="text" id="cruiseFL" placeholder="Auto" maxlength="5">
       </div>
       <div class="option-field">
-        <label>Passengers</label>
+        <label for="paxCount">Passengers</label>
         <input type="number" id="paxCount" placeholder="Auto" min="0" max="999">
       </div>
     </div>
+    </details>
   </div>
 
   <!-- Generate Button -->
@@ -3891,7 +3925,7 @@ function syncHelpToTab(mode) {
   document.getElementById('helpFr24').classList.toggle('hidden', mode !== 'fr24');
   document.getElementById('helpFinder').classList.toggle('hidden', mode !== 'finder');
   document.getElementById('helpTitle').textContent =
-    mode === 'finder' ? 'How to Use — Flight Finder' : 'How to Use — FR24 Link';
+    mode === 'finder' ? 'How to use: Flight Finder' : 'How to use: FR24 Link';
 }
 
 function toggleHelp() {
@@ -3980,10 +4014,42 @@ function hideStatus(id) {
   document.getElementById(id).className = 'status';
 }
 
+// Backup when fr24tosimbrief.com is unreachable: route by callsign from adsbdb.com (no aircraft type).
+async function loadRouteByCallsign(slug) {
+  if (!slug) return false;
+  try {
+    const resp = await fetch('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(slug.toUpperCase()));
+    if (!resp.ok) return false;
+    const r = (await resp.json()).response.flightroute;
+    const o = r.origin, d = r.destination;
+    flightData = {
+      origin: o.icao_code, originIata: o.iata_code, originName: o.name, originLat: o.latitude, originLon: o.longitude,
+      destination: d.icao_code, destIata: d.iata_code, destName: d.name, destLat: d.latitude, destLon: d.longitude,
+      aircraft: '', aircraftName: '', registration: '',
+      airline: r.airline?.name || '', airlineIcao: r.airline?.icao || '', airlineIata: r.airline?.iata || '',
+      airlineCountry: r.airline?.country_iso || '', callsign: r.callsign_icao || '',
+      flightNumber: r.callsign_iata || slug.toUpperCase(), trail: [],
+    };
+    displayFlight();
+    if (!overrideEnabled) toggleOverride();   // the aircraft has to be picked by hand
+    showStatus('fetchStatus', 'warning', 'Route from a backup database. Check it, then pick your aircraft.');
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function fetchFlight() {
   const link = document.getElementById('fr24Link').value.trim();
   if (!link) {
-    showStatus('fetchStatus', 'error', 'Please paste a FlightRadar24 link');
+    showStatus('fetchStatus', 'error', 'Enter a flight number or a FlightRadar24 link');
+    return;
+  }
+
+  // a bare flight number or callsign (AS219, UAL123) needs no FR24 link
+  const typed = link.replace(/\s+/g, '');
+  if (/^([A-Z]{3}|[A-Z][A-Z0-9]|[0-9][A-Z])\d{1,4}[A-Z]?$/i.test(typed)) {
+    if (!(await loadRouteByCallsign(typed))) showStatus('fetchStatus', 'error', 'No route found for ' + typed.toUpperCase() + '. Use Find a route.');
     return;
   }
 
@@ -3995,6 +4061,7 @@ async function fetchFlight() {
 
   // Flight history page without a specific flight selected
   if (parsed.type === 'history_page') {
+    if (await loadRouteByCallsign(parsed.pathSlug)) return;
     showStatus('fetchStatus', 'error',
       `<strong>Invalid link</strong> — this is a flight history page, not a specific flight.<br>` +
       `Click the <strong>?</strong> help icon above for instructions on how to find a valid flight link.`
@@ -4083,7 +4150,9 @@ async function fetchFlight() {
       );
     }
   } catch (err) {
-    showStatus('fetchStatus', 'error', `Error: ${err.message}. Try the Flight Finder tab.`);
+    if (!(await loadRouteByCallsign(parsed.pathSlug))) {
+      showStatus('fetchStatus', 'error', 'This link only has an ID and the lookup server is down. Type the flight number from that page instead, like AS219.');
+    }
   } finally {
     btn.disabled = false;
     text.textContent = 'Fetch';
@@ -4510,9 +4579,9 @@ function renderRouteSuggestionsMap() {
   if (!routeMap) {
     routeMap = L.map('routeSuggestionsMap', {
       zoomControl: false,
-      attributionControl: false
+      attributionControl: true
     }).setView([36, -88], 4);
-    L.tileLayer(getMapTileUrl(), { maxZoom: 18 }).addTo(routeMap);
+    L.tileLayer(MAP_TILES, { maxZoom: 18, attribution: TILE_ATTR }).addTo(routeMap);
   }
 
   const originIcon = L.divIcon({
@@ -4734,11 +4803,9 @@ function displayFlight() {
 
 // ==================== FLIGHT MAP ====================
 let flightMap = null;
-let mapTileLayer = null;
 
-const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>';
+const MAP_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // keyless; dark theme is a CSS filter
+const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>';
 
 // Major airport coordinates for manual entry fallback
 const AIRPORT_COORDS = {
@@ -5074,10 +5141,6 @@ function greatCircleArc(lat1, lon1, lat2, lon2, numPoints) {
   return points;
 }
 
-function getMapTileUrl() {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? LIGHT_TILES : DARK_TILES;
-}
-
 function renderFlightMap() {
   var origLat = flightData.originLat;
   var origLon = flightData.originLon;
@@ -5114,7 +5177,7 @@ function renderFlightMap() {
     doubleClickZoom: false,
   });
 
-  mapTileLayer = L.tileLayer(getMapTileUrl(), { attribution: TILE_ATTR, subdomains: 'abcd' }).addTo(flightMap);
+  L.tileLayer(MAP_TILES, { attribution: TILE_ATTR }).addTo(flightMap);
 
   // Great circle route
   var arcPoints = greatCircleArc(origLat, origLon, destLat, destLon, 100);
@@ -5138,16 +5201,6 @@ function renderFlightMap() {
   // Fit bounds with padding
   flightMap.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
 }
-
-// Update map tiles when theme changes
-var origSetTheme = setTheme;
-setTheme = function(t) {
-  origSetTheme(t);
-  if (flightMap && mapTileLayer) {
-    flightMap.removeLayer(mapTileLayer);
-    mapTileLayer = L.tileLayer(getMapTileUrl(), { attribution: TILE_ATTR, subdomains: 'abcd' }).addTo(flightMap);
-  }
-};
 
 function toggleOverride() {
   overrideEnabled = !overrideEnabled;
@@ -5604,6 +5657,27 @@ document.getElementById('fr24Link').addEventListener('keydown', (e) => {
 
 document.getElementById('finderDept').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') applyFinder();
+});
+
+document.getElementById('fr24Link').addEventListener('paste', () => setTimeout(() => {
+  if (parseFR24Url(document.getElementById('fr24Link').value.trim())) fetchFlight();
+}, 0));
+
+// steps follow the flight card; switches follow Enter/Space and report their state
+const flightCardEl = document.getElementById('flightCard');
+function setStep(n) {
+  document.querySelectorAll('#steps li').forEach((li, i) => {
+    li.classList.toggle('done', i < n);
+    i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+  });
+}
+new MutationObserver(() => setStep(flightCardEl.classList.contains('hidden') ? 0 : 1))
+  .observe(flightCardEl, { attributes: true, attributeFilter: ['class'] });
+document.getElementById('generateBtn').addEventListener('click', () => setStep(2));
+document.querySelectorAll('[role="switch"]').forEach(el => {
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+  new MutationObserver(() => el.setAttribute('aria-checked', /\b(active|on)\b/.test(el.className)))
+    .observe(el, { attributes: true, attributeFilter: ['class'] });
 });
 </script>
 
