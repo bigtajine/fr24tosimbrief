@@ -16,4 +16,4 @@ Flight data and history come from the `fr24tosimbrief.com` API. To use your own,
 python -m http.server 8080 --directory docs
 ```
 
-GitHub Pages serves `docs/` from `main`. Map data © OpenStreetMap contributors.
+GitHub Pages serves `docs/` from `main`. Map outlines from Natural Earth.

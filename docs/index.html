@@ -488,9 +488,10 @@
     height: 260px;
     background: var(--bg-input);
   }
-  /* SimBrief map colours, made from plain OSM tiles */
-  .leaflet-tile-pane { filter: url(#simbrief-light); }
-  [data-theme="dark"] .leaflet-tile-pane { filter: grayscale(1) invert(1); }
+  /* plain map in SimBrief colours: sea, land, borders */
+  .leaflet-container { --sea:#87cefa; --land:#f7f8d0; --coast:#b4b4a0; background: var(--sea) !important; }
+  [data-theme="dark"] .leaflet-container { --sea:#303135; --land:#0d0d0d; --coast:#3a3a3a; }
+  path.land { fill: var(--land); fill-opacity: 1; stroke: var(--coast); stroke-width: 1px; }
   .map-label {
     font-size: 11px;
     font-weight: 700;
@@ -1454,7 +1455,6 @@
   .no-repeat-row label { flex: 1; }
   /* Laws of UX: bigger targets (Fitts), one obvious action (Von Restorff), labels sit with their field (Proximity) */
   .tabs .tab, nav.sec .help-btn, .theme-btn, .length-btn, .more summary, .btn-random { min-height: 44px; }
-  .btn-primary, .btn-generate { background: var(--text) !important; color: var(--bg) !important; text-decoration: none !important; padding: 8px 2ch !important; min-height: 44px; justify-content: center; }
   .btn-primary.row, .btn-generate.row { background: none !important; }
   .btn-primary.row, .btn-generate.row { color: var(--text) !important; font-weight: 700 !important; text-decoration: underline !important; padding: 8px 0 8px calc(3ch + 4px) !important; }
   .btn-primary.row::before, .btn-generate.row::before { top: 8px; }
@@ -1462,16 +1462,34 @@
   .finder-field input { padding: 4px 0 !important; }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   path.route-path { stroke: var(--text); stroke-width: 3px; stroke-opacity: 1; }
+  .theme-btn svg { display: none; }
+  .theme-btn { width: auto !important; font-size: 18px; }
+  #darkBtn::after { content: "[dark]"; }
+  #lightBtn::after { content: "[light]"; }
+  /* no buttons: everything clickable is a text link */
+  button.nr-help-btn, button.history-back, button.history-clear, #historyPilotSave { background: none !important; border: 0 !important; border-radius: 0; color: var(--text) !important; text-decoration: underline; padding: 0 !important; width: auto; }
+  /* terminal controls: [x] instead of switches, tree rows instead of cards */
+  .toggle-switch, .toggle-sw { width: auto !important; height: auto !important; background: none !important; border: 0 !important; border-radius: 0; color: var(--text); white-space: pre; }
+  .toggle-sw .knob, .route-radio { display: none !important; }
+  .toggle-switch::after, .toggle-sw::after { content: "[ ]" !important; position: static !important; display: inline !important; width: auto !important; height: auto !important; background: none !important; transform: none !important; border-radius: 0; }
+  .toggle-switch.active::after, .toggle-sw.on::after { content: "[x]" !important; }
+  .override-section, .override-header { border: 0; background: none; padding-left: 0; padding-right: 0; }
+  .override-header { justify-content: flex-start; gap: 2ch; }
+  #overrideSection { padding-left: calc(3ch + 4px); }
+  .route-list { gap: 0; }
+  .route-option, .route-option:hover, .route-option.selected { position: relative; background: none !important; border: 0 !important; margin: 0; padding: 0 0 0 calc(3ch + 4px); }
+  .route-option::before { content: "\251C\2500"; position: absolute; left: 4px; top: 0; color: var(--text-muted); }
+  .route-option:last-child::before { content: "\2514\2500"; }
+  .route-option.selected, .route-option.selected * { text-decoration: underline; color: var(--text); }
+  .nr-help-btn { border: 0 !important; }
+  .map-container, #routeSuggestionsMap { border: 0 !important; }
+  .override-header, .options-grid .option-field { position: relative; padding-left: calc(3ch + 4px) !important; }
+  .override-header::before, .options-grid .option-field::before { content: "\251C\2500"; position: absolute; left: 4px; top: 0; color: var(--text-muted); }
+  .options-grid { grid-template-columns: 1fr !important; gap: 8px; }
+  .options-grid .option-field:last-child::before { content: "\2514\2500"; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="simbrief-light" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0 .05 .1 .15 .2 .25 .3 .35 .53 .97 1"/>
-    <feFuncG type="table" tableValues="0 .07 .14 .21 .28 .35 .42 .5 .81 .99 1"/>
-    <feFuncB type="table" tableValues="0 .09 .18 .27 .36 .45 .54 .65 .98 .78 1"/>
-  </feComponentTransfer></filter></svg>
 <div class="container">
   <!-- Header -->
   <header>
@@ -1584,7 +1602,7 @@
   <div class="card" id="fr24Tab">
     <label class="card-title" for="fr24Link">/flight</label>
     <div class="input-group row end">
-      <input type="text" id="fr24Link" placeholder="FR24 link or flight number" autocomplete="off" spellcheck="false">
+      <input type="text" id="fr24Link" aria-label="FR24 link or flight number" autocomplete="off" spellcheck="false">
       <button class="btn btn-primary" id="fetchBtn" onclick="fetchFlight()">
         <span id="fetchText">Fetch</span>
         <div class="spinner hidden" id="fetchSpinner"></div>
@@ -1736,13 +1754,13 @@
 
   <!-- SimBrief Options -->
   <div class="card hidden fade-in" id="optionsCard">
-    <div class="card-title">/options</div>
+    
 
-    <div class="userid-section row">
+    <div class="userid-section" hidden>
       <label for="simbriefUser">SimBrief ID</label>
       <input type="text" id="simbriefUser" placeholder="optional">
     </div>
-    <details class="more row end"><summary>more</summary>
+    <div class="more">
     <div class="options-grid">
       <div class="option-field">
         <label for="altnAirport">Alternate Airport (ICAO)</label>
@@ -1761,7 +1779,7 @@
         <input type="number" id="paxCount" placeholder="Auto" min="0" max="999">
       </div>
     </div>
-    </details>
+    </div>
   </div>
 
   <!-- Generate Button -->
@@ -4590,6 +4608,7 @@ function displayRouteSuggestions() {
   if (!routeOptions || routeOptions.length === 0) return;
 
   document.getElementById('routeSuggestions').classList.remove('hidden');
+  document.getElementById('routeSuggestions').scrollIntoView({ behavior: 'smooth' });
   document.getElementById('flightCard').classList.add('hidden');
   document.getElementById('optionsCard').classList.add('hidden');
   document.getElementById('generateSection').classList.add('hidden');
@@ -4646,7 +4665,7 @@ function renderRouteSuggestionsMap() {
       zoomControl: false,
       attributionControl: true
     }).setView([36, -88], 4);
-    L.tileLayer(MAP_TILES, { maxZoom: 18, attribution: TILE_ATTR }).addTo(routeMap);
+    plainMap(routeMap);
   }
 
   const originIcon = L.divIcon({
@@ -4869,8 +4888,12 @@ function displayFlight() {
 // ==================== FLIGHT MAP ====================
 let flightMap = null;
 
-const MAP_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // keyless; dark theme is a CSS filter
-const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>';
+// country outlines: Natural Earth (public domain), no tiles
+const countries = fetch('vendor/countries.json').then(r => r.json());
+function plainMap(map) {
+  map.createPane('land').style.zIndex = 200; // under the route
+  countries.then(d => L.geoJSON(d, { pane: 'land', interactive: false, style: { className: 'land' } }).addTo(map));
+}
 
 // Major airport coordinates for manual entry fallback
 const AIRPORT_COORDS = {
@@ -5242,7 +5265,7 @@ function renderFlightMap() {
     doubleClickZoom: false,
   });
 
-  L.tileLayer(MAP_TILES, { attribution: TILE_ATTR }).addTo(flightMap);
+  plainMap(flightMap);
 
   // Great circle route
   var arcPoints = greatCircleArc(origLat, origLon, destLat, destLon, 100);
