@@ -1463,6 +1463,7 @@
   .finder-field input { padding: 4px 0 !important; }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   path.route-path { stroke: var(--text); stroke-width: 3px; stroke-opacity: 1; }
+  body:not(.debug) #optionsCard { display: none !important; }
   .map-label { font-size: 16px !important; line-height: 24px !important; text-align: center; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1849,6 +1850,14 @@
     </div>
     <div class="more">
     <div class="options-grid">
+      <div class="option-field">
+        <label for="depTime">Departure (UTC)</label>
+        <input type="text" id="depTime" placeholder="Auto" maxlength="5">
+      </div>
+      <div class="option-field">
+        <label for="flightTime">Flight time</label>
+        <input type="text" id="flightTime" placeholder="Auto" maxlength="5">
+      </div>
       <div class="option-field">
         <label for="altnAirport">Alternate Airport (ICAO)</label>
         <input type="text" id="altnAirport" placeholder="Auto" maxlength="4" style="text-transform:uppercase">
@@ -4218,8 +4227,31 @@ async function loadRouteByCallsign(slug) {
 
 // a new flight starts with blank options
 function wipeOptions() {
-  ['altnAirport', 'costIndex', 'cruiseFL', 'paxCount', 'aircraftSearch'].forEach(id => document.getElementById(id).value = '');
+  ['depTime', 'flightTime', 'altnAirport', 'costIndex', 'cruiseFL', 'paxCount', 'aircraftSearch'].forEach(id => document.getElementById(id).value = '');
   if (overrideEnabled) toggleOverride();
+}
+
+// minutes -> "h:mm", rounded to the nearest 5
+function toHHMM(mins) {
+  const m = Math.round(mins / 5) * 5;
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+}
+
+// scheduled departure and actual flight time, from FR24 unix timestamps
+function fillTimes(data) {
+  const t = data.time || {};
+  const stamps = (data.trail || []).map(p => p.ts).filter(Boolean);
+  const off = t.real?.departure || (stamps.length ? Math.min(...stamps) : 0);
+  const on = t.real?.arrival || (stamps.length ? Math.max(...stamps) : 0);
+  const dep = t.scheduled?.departure || off;
+  let mins = off && on ? (on - off) / 60 : 0;
+  if (!mins && t.scheduled?.arrival && t.scheduled?.departure) mins = (t.scheduled.arrival - t.scheduled.departure) / 60;
+  if (dep) document.getElementById('depTime').value = toHHMM((dep % 86400) / 60 % 1440).replace(/^24:/, '0:').padStart(5, '0');
+  if (mins > 0) document.getElementById('flightTime').value = toHHMM(mins);
+
+  // cruise level: highest altitude flown, to the nearest 1000 ft
+  const top = Math.max(0, ...(data.trail || []).map(p => +(p.alt ?? p.altitude?.feet ?? p.altitude) || 0));
+  if (top >= 1000) document.getElementById('cruiseFL').value = String(Math.round(top / 1000) * 10).padStart(3, '0');
 }
 
 async function fetchFlight() {
@@ -4324,6 +4356,7 @@ async function fetchFlight() {
       };
 
       displayFlight();
+      fillTimes(data);
       const label = parsed.type === 'historical' ? 'Historical flight data loaded successfully' : 'Flight data loaded successfully';
       showStatus('fetchStatus', 'success', label);
     } else if (parsed.type === 'historical') {
@@ -5293,6 +5326,8 @@ const AIRPORT_COORDS = {
 
 // Leaflet rounds to whole pixels, which makes curves jagged
 L.Map.prototype.latLngToLayerPoint = function (ll) { return this.project(L.latLng(ll)).subtract(this.getPixelOrigin()); };
+// option fields only show with ?debug=true; autofilled values are sent either way
+document.body.classList.toggle('debug', new URLSearchParams(location.search).get('debug') === 'true');
 L.Map.mergeOptions({ zoomAnimation: false, zoomSnap: 0 }); // an interrupted zoom left the map half scaled after shuffle
 // zoomSnap 0: every route fills the frame the same way
 
@@ -5567,6 +5602,11 @@ function generateOFP() {
 
   const ci = document.getElementById('costIndex').value.trim();
   params.set('civalue', ci || 'AUTO');
+
+  [['depTime', 'deph', 'depm'], ['flightTime', 'steh', 'stem']].forEach(([id, h, m]) => {
+    const v = document.getElementById(id).value.trim().match(/^(\d{1,2}):?(\d{2})$/);
+    if (v && +v[2] < 60) { params.set(h, +v[1]); params.set(m, +v[2]); }
+  });
 
   const fl = normalizeSimbriefCruiseFL(document.getElementById('cruiseFL').value);
   if (fl) params.set('fl', fl);
