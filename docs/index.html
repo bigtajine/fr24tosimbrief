@@ -12,9 +12,6 @@
 <title>FR24 to SimBrief</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css">
 <script src="vendor/leaflet/leaflet.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0b1220; --bg-card: #131c2e; --bg-input: #0e1626; --border: #28344a;
@@ -1401,8 +1398,57 @@
   .map-label { color: #0f172a; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
   [data-theme="dark"] .map-label { color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
   button, summary, [role="switch"], .theme-toggle { cursor: pointer; }
-  /* same fonts as bigtajine.github.io/cv */
-  body, body * { font-family: 'DM Sans', system-ui, sans-serif !important; }
+  /* copied from links.sistilli.dev */
+  :root, [data-theme="dark"] { --bg:#171717; --bg-card:#171717; --bg-input:#171717; --border:#404040; --text:#e5e5e5; --text-muted:#737373; --faint:#525252; --accent:#e5e5e5; --accent-hover:#fff; --accent-bg:transparent; --on-accent:#171717; --shadow:none; }
+  [data-theme="light"] { --bg:#f5f5f5; --bg-card:#f5f5f5; --bg-input:#f5f5f5; --border:#d4d4d4; --text:#262626; --text-muted:#737373; --faint:#a3a3a3; --accent:#262626; --accent-hover:#000; --accent-bg:transparent; --on-accent:#f5f5f5; }
+  body, body * { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important; box-shadow: none !important; letter-spacing: 0 !important; text-transform: none !important; }
+  body { background: var(--bg) !important; color: var(--text); font-size: 20px; line-height: 28px; padding: 32px; }
+  .container { max-width: 576px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 32px; }
+  .container > * { margin: 0 !important; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; border: 0; padding: 0; }
+  header .logo svg { display: none; }
+  header h1 { font-size: 30px; line-height: 36px; font-weight: 700; }
+  header h1 span { color: inherit; }
+  .sub { font-size: 18px; color: var(--text-muted); }
+  .theme-toggle { background: none; border: 0; padding: 0; }
+  .theme-btn.active { display: none; }
+  .theme-btn { background: none; color: var(--text-muted); width: 32px; height: 32px; }
+  .h, .card-title, .route-header h2 { display: block; font-size: 20px; font-weight: 400; line-height: 28px; color: var(--text); margin: 0 0 8px; }
+  .card, .route-suggestions, .tabs, .sec { display: block; background: none !important; border: 0 !important; border-radius: 0; padding: 0 !important; }
+  .row { position: relative; display: block; margin: 0 !important; padding: 0 0 0 calc(3ch + 4px) !important; }
+  .row::before { content: "\251C\2500"; position: absolute; left: 4px; top: 0; color: var(--text-muted); text-decoration: none; }
+  .row.end::before { content: "\2514\2500"; }
+  .input-group.row, .finder-field.row .input-group { display: flex; gap: 2ch; }
+  .no-repeat-row.row, .info-item.row { display: flex; gap: 2ch; align-items: baseline; }
+  .tab.row, .help-btn.row, .btn-generate.row, button.btn.row { width: auto; text-align: left; }
+  .tabs .tab, .help-btn, .btn, .btn-generate, .btn-use-route, .btn-shuffle, .length-btn, .more summary { background: none !important; border: 0 !important; border-radius: 0; color: var(--text-muted) !important; font-size: 20px !important; font-weight: 400 !important; line-height: 28px; min-height: 0; height: auto; padding-top: 0; padding-bottom: 0; cursor: pointer; }
+  .btn, .btn-generate, .btn-use-route, .btn-shuffle, .length-btn { padding-left: 0; padding-right: 0; justify-content: flex-start; }
+  .tabs .tab, .help-btn { text-decoration: underline; text-decoration-color: var(--faint); }
+  .btn, .btn-generate, .btn-use-route { text-decoration: underline; text-decoration-color: var(--faint); color: var(--text) !important; }
+  .btn svg, .btn-generate svg { display: none; }
+  .tabs .tab.active, .length-btn.active, .tabs .tab:hover, .help-btn:hover, .btn:hover, .length-btn:hover { color: var(--text) !important; text-decoration: underline; text-decoration-color: currentColor; }
+  input[type="text"], input[type="number"] { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0 !important; padding: 0 !important; font-size: 18px !important; line-height: 28px; height: auto; min-width: 0; color: var(--text); text-align: left; }
+  input:focus { border-bottom-color: var(--text) !important; }
+  .field-label, .userid-section label, .option-field label, .no-repeat-row label, .info-label, .override-label, .nr-sub { font-size: 16px; font-weight: 400; color: var(--text-muted); }
+  .length-selector { display: flex; flex-wrap: wrap; gap: 2ch; background: none; border: 0; padding: 0; }
+  .length-btn { flex: 0 0 auto; }
+  .info-item { background: none; border: 0; text-align: left; }
+  .info-value { font-size: 20px; font-weight: 400; }
+  .flight-info { display: block; }
+  .route-display { padding-left: calc(3ch + 4px); justify-content: flex-start; }
+  .airport-code { font-size: 30px; }
+  .options-grid { grid-template-columns: 1fr 1fr; }
+  .status { border-radius: 0; background: none; border: 0; padding: 8px 0 0 calc(3ch + 4px); font-size: 16px; }
+  .map-container, #routeSuggestionsMap { border-radius: 0; }
+  .route-list > * { border-radius: 0; }
+  .help-btn .btn-label { display: inline; }
+  .tabs, nav.sec { display: flex !important; gap: 3ch; }
+  .tabs.hidden, .sec.hidden { display: none !important; }
+  .tabs .tab, nav.sec .help-btn { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+  .tabs, nav.sec { justify-content: flex-start !important; margin: 0 !important; }
+  .no-repeat-row, .nr-tooltip { background: none !important; border: 0 !important; }
+  .status, .status * { background: none !important; border: 0 !important; color: var(--text-muted) !important; }
+  .no-repeat-row label { flex: 1; }
 </style>
 </head>
 <body>
@@ -1414,15 +1460,9 @@
         <rect width="28" height="28" rx="6" fill="var(--accent)"/>
         <path d="M7 17.5L14 7L16 13L21 14.5L14 21L12 15L7 17.5Z" fill="white" opacity="0.9"/>
       </svg>
-      <h1>FR24 <span>&rarr;</span> SimBrief</h1>
+      <div><h1>FR24 <span>&rarr;</span> SimBrief</h1></div>
     </div>
     <div class="header-controls">
-      <button class="help-btn" id="historyBtn" onclick="openHistory()" title="Flight History" style="position:relative;">
-        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 3.5a.5.5 0 00-1 0V8a.5.5 0 00.252.434l3.5 2a.5.5 0 00.496-.868L8 7.71V3.5z"/><path d="M8 16A8 8 0 118 0a8 8 0 010 16zm7-8A7 7 0 101 8a7 7 0 0014 0z"/></svg>
-        <span class="btn-label">History</span>
-        <span id="historyBadge" class="history-badge hidden">0</span>
-      </button>
-      <button class="help-btn" id="helpBtn" onclick="toggleHelp()" title="Help"><span class="btn-label">Help</span></button>
       <div class="theme-toggle" id="themeToggle">
         <button class="theme-btn" id="darkBtn" title="Dark mode" aria-label="Dark mode">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 .278a.768.768 0 01.08.858 7.208 7.208 0 00-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 01.81.316.733.733 0 01-.031.893A8.349 8.349 0 018.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 016 .278z"/></svg>
@@ -1513,42 +1553,35 @@
     </div>
   </div>
 
-  <p class="lede">Turn a real flight into a SimBrief plan.</p>
-
-  <ol class="steps" id="steps" aria-label="Progress">
-    <li aria-current="step">Pick a flight</li><li>Check the details</li><li>Open in SimBrief</li>
-  </ol>
 
   <!-- Input Mode Tabs -->
   <div class="tabs">
-    <button class="tab active" data-tab="fr24">From a flight link</button>
-    <button class="tab" data-tab="finder">Find me a route</button>
+    <button class="tab active" data-tab="fr24">link</button>
+    <button class="tab" data-tab="finder">find</button>
   </div>
 
   <!-- FR24 Link Input -->
   <div class="card" id="fr24Tab">
-    <label class="card-title" for="fr24Link">Paste a FlightRadar24 link</label>
-    <div class="input-group">
-      <input type="text" id="fr24Link" placeholder="https://www.flightradar24.com/UAL123/abc12345" autocomplete="off" spellcheck="false">
+    <label class="card-title" for="fr24Link">/flight</label>
+    <div class="input-group row end">
+      <input type="text" id="fr24Link" placeholder="FR24 link or flight number" autocomplete="off" spellcheck="false">
       <button class="btn btn-primary" id="fetchBtn" onclick="fetchFlight()">
         <span id="fetchText">Fetch</span>
         <div class="spinner hidden" id="fetchSpinner"></div>
       </button>
     </div>
-    <p class="hint">Open a flight on flightradar24.com and copy the address. Pasting it here fetches it.</p>
     <div class="status" id="fetchStatus"></div>
   </div>
 
   <!-- Flight Finder -->
   <div class="card hidden" id="finderTab">
-    <div class="card-title">Build your flight</div>
+    <div class="card-title">/find</div>
 
   <!-- No-repeat toggle (Finder only) -->
-  <div class="no-repeat-row hidden" id="noRepeatRow">
+  <div class="no-repeat-row row hidden" id="noRepeatRow">
     
     <label onclick="toggleNoRepeat()">
       Avoid repeat routes
-      <span class="nr-sub">Suggestions skip routes you've already flown</span>
     </label>
     <button class="nr-help-btn" onclick="toggleNrHelp()" title="How flight history works">?</button>
     <div class="toggle-sw" id="noRepeatToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Avoid repeat routes" onclick="toggleNoRepeat()">
@@ -1566,27 +1599,27 @@
 
 
     <!-- Airline -->
-    <div class="finder-field">
-      <label for="finderAirline" class="field-label">Airline (Optional)</label>
+    <div class="finder-field row">
+      <label for="finderAirline" class="field-label">Airline</label>
       <div class="search-select">
-        <input type="text" id="finderAirline" placeholder="Search airlines... (e.g. United, Delta, BA)" oninput="filterFinderAirlines()" onfocus="filterFinderAirlines()" autocomplete="off">
+        <input type="text" id="finderAirline" placeholder="any" oninput="filterFinderAirlines()" onfocus="filterFinderAirlines()" autocomplete="off">
         <div class="search-dropdown" id="airlineDropdown"></div>
       </div>
     </div>
 
     <!-- Aircraft -->
-    <div class="finder-field">
-      <label for="finderAircraft" class="field-label">Aircraft Type</label>
+    <div class="finder-field row">
+      <label for="finderAircraft" class="field-label">Aircraft</label>
       <div class="search-select">
-        <input type="text" id="finderAircraft" placeholder="Search aircraft... (e.g. 737, A320, CRJ)" oninput="filterFinderAircraft()" onfocus="filterFinderAircraft()" autocomplete="off">
+        <input type="text" id="finderAircraft" placeholder="737, A320" oninput="filterFinderAircraft()" onfocus="filterFinderAircraft()" autocomplete="off">
         <div class="search-dropdown" id="finderAcDropdown"></div>
       </div>
       <div class="finder-selected" id="finderAcSelected"></div>
     </div>
 
     <!-- Departure Airport -->
-    <div class="finder-field">
-      <label for="finderDept" class="field-label">Departure Airport (ICAO)</label>
+    <div class="finder-field row">
+      <label for="finderDept" class="field-label">From</label>
       <div class="input-group">
         <input type="text" id="finderDept" placeholder="KJFK" maxlength="4" style="text-transform:uppercase" autocomplete="off">
         <button class="btn btn-secondary btn-random" onclick="randomDeptAirport()" title="Pick a random major airport">
@@ -1597,8 +1630,8 @@
     </div>
 
     <!-- Flight Length Preference -->
-    <div class="finder-field">
-      <label class="field-label">Flight Length</label>
+    <div class="finder-field row">
+      <label class="field-label">Length</label>
       <div class="length-selector">
         <button class="length-btn active" data-length="any" onclick="setFlightLength('any')">Any</button>
         <button class="length-btn" data-length="short" onclick="setFlightLength('short')">Short (&lt;2h)</button>
@@ -1607,7 +1640,7 @@
       </div>
     </div>
 
-    <button class="btn btn-primary" style="width:100%; margin-top: 12px;" onclick="applyFinder()">
+    <button class="btn btn-primary row end" onclick="applyFinder()">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a.5.5 0 01.5.5v6h6a.5.5 0 010 1h-6v6a.5.5 0 01-1 0v-6h-6a.5.5 0 010-1h6v-6A.5.5 0 018 0z"/></svg>
       Find Routes
     </button>
@@ -1616,7 +1649,7 @@
 
   <!-- Route Suggestions -->
   <div class="route-suggestions hidden" id="routeSuggestions">
-    <div class="route-header"><h2>Route suggestions</h2></div>
+    <div class="route-header"><h2>/routes</h2></div>
     <div class="route-subtitle" id="routeSubtitle"></div>
     <div id="routeSuggestionsMap"></div>
     <div class="route-list" id="routeList"></div>
@@ -1643,16 +1676,16 @@
       </div>
     </div>
     <div class="flight-info three-col">
-      <div class="info-item">
+      <div class="info-item row">
         <div class="info-label">Aircraft</div>
         <div class="info-value" id="dispAcType">---</div>
         <div class="info-sub" id="dispAcName"></div>
       </div>
-      <div class="info-item">
+      <div class="info-item row">
         <div class="info-label">Airline</div>
         <div class="info-value" id="dispAirline">---</div>
       </div>
-      <div class="info-item">
+      <div class="info-item row">
         <div class="info-label">Registration</div>
         <div class="info-value" id="dispReg">---</div>
       </div>
@@ -1666,12 +1699,12 @@
     <!-- Aircraft Override (FR24 tab only) -->
     <div class="override-section" id="overrideWrapper">
       <div class="override-header">
-        <span class="override-label">Override aircraft type for OFP</span>
+        <span class="override-label">Other aircraft</span>
         <div class="toggle-switch" id="overrideToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Override aircraft type" onclick="toggleOverride()"></div>
       </div>
       <div class="hidden" id="overrideSection">
         <div class="search-select">
-          <input type="text" id="aircraftSearch" placeholder="Search aircraft... (e.g. 737, A320, CRJ)" oninput="filterAircraft()" onfocus="filterAircraft()" autocomplete="off">
+          <input type="text" id="aircraftSearch" placeholder="737, A320" oninput="filterAircraft()" onfocus="filterAircraft()" autocomplete="off">
           <div class="search-dropdown" id="aircraftDropdown"></div>
         </div>
         <div class="status info show" style="margin-top:8px; font-size:12px;">
@@ -1683,13 +1716,13 @@
 
   <!-- SimBrief Options -->
   <div class="card hidden fade-in" id="optionsCard">
-    <div class="card-title">Flight plan options</div>
+    <div class="card-title">/options</div>
 
-    <div class="userid-section">
-      <label for="simbriefUser">SimBrief Pilot ID or Username (Optional)</label>
-      <input type="text" id="simbriefUser" placeholder="Optional, loads your fuel and weight settings">
+    <div class="userid-section row">
+      <label for="simbriefUser">SimBrief ID</label>
+      <input type="text" id="simbriefUser" placeholder="optional">
     </div>
-    <details class="more"><summary>Alternate, cost index, cruise level, passengers</summary>
+    <details class="more row end"><summary>more</summary>
     <div class="options-grid">
       <div class="option-field">
         <label for="altnAirport">Alternate Airport (ICAO)</label>
@@ -1712,7 +1745,7 @@
   </div>
 
   <!-- Generate Button -->
-  <div class="hidden" id="generateSection">
+  <div class="hidden sec" id="generateSection">
     <button class="btn-generate" id="generateBtn" onclick="generateOFP()">
       <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 000 2.5v11a.5.5 0 00.707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 00.78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0016 13.5v-11a.5.5 0 00-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/></svg>
       Generate OFP via SimBrief
@@ -1720,9 +1753,13 @@
     <div class="status" id="genStatus"></div>
   </div>
 
-  <footer>
-    Flight data sourced from FlightRadar24 &rarr; OFP generated via SimBrief
-  </footer>
+  <nav class="sec">
+      <button class="help-btn" id="historyBtn" onclick="openHistory()" title="Flight History" style="position:relative;">
+        <span class="btn-label">History</span>
+        <span id="historyBadge" class="history-badge hidden">0</span>
+      </button>
+      <button class="help-btn" id="helpBtn" onclick="toggleHelp()" title="Help"><span class="btn-label">Help</span></button>
+  </nav>
 </div>
 
 <script>
@@ -4623,7 +4660,7 @@ function renderRouteSuggestionsMap() {
   if (routeArcLine) routeMap.removeLayer(routeArcLine);
   const arcPoints = greatCircleArc(deptCoords[0], deptCoords[1], selectedCoords[0], selectedCoords[1], 100);
   routeArcLine = L.polyline(arcPoints, {
-    color: '#58a6ff',
+    color: '#808080',
     weight: 2.5,
     opacity: 0.8,
     dashArray: '8,6'
@@ -5671,17 +5708,7 @@ document.getElementById('fr24Link').addEventListener('paste', () => setTimeout((
   if (parseFR24Url(document.getElementById('fr24Link').value.trim())) fetchFlight();
 }, 0));
 
-// steps follow the flight card; switches follow Enter/Space and report their state
-const flightCardEl = document.getElementById('flightCard');
-function setStep(n) {
-  document.querySelectorAll('#steps li').forEach((li, i) => {
-    li.classList.toggle('done', i < n);
-    i === n ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
-  });
-}
-new MutationObserver(() => setStep(flightCardEl.classList.contains('hidden') ? 0 : 1))
-  .observe(flightCardEl, { attributes: true, attributeFilter: ['class'] });
-document.getElementById('generateBtn').addEventListener('click', () => setStep(2));
+// switches follow Enter/Space and report their state
 document.querySelectorAll('[role="switch"]').forEach(el => {
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
   new MutationObserver(() => el.setAttribute('aria-checked', /\b(active|on)\b/.test(el.className)))
