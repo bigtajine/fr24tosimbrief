@@ -4262,6 +4262,9 @@ async function fetchFlight() {
   text.textContent = '';
   spinner.classList.remove('hidden');
   hideStatus('fetchStatus');
+  // don't leave the previous flight on screen under an error
+  flightData = null;
+  ['flightCard', 'optionsCard', 'generateSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
 
   try {
     const resp = await fetch('https://fr24tosimbrief.com/api/flight?id=' + parsed.flightId);
@@ -4336,7 +4339,7 @@ async function fetchFlight() {
     }
   } catch (err) {
     if (!(await loadRouteByCallsign(parsed.pathSlug))) {
-      showStatus('fetchStatus', 'error', 'This link only has an ID and the lookup server is down. Type the flight number from that page instead, like AS219.');
+      showStatus('fetchStatus', 'error', 'Cannot reach the lookup server. Some internet providers block it during football matches, so try a VPN, or type the flight number from that page instead.');
     }
   } finally {
     btn.disabled = false;
