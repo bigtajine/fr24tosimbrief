@@ -1498,7 +1498,7 @@
         <rect width="28" height="28" rx="6" fill="var(--accent)"/>
         <path d="M7 17.5L14 7L16 13L21 14.5L14 21L12 15L7 17.5Z" fill="white" opacity="0.9"/>
       </svg>
-      <div><h1>FR24 <span>&rarr;</span> SimBrief</h1></div>
+      <div><h1>FR24 <span>-&gt;</span> SimBrief</h1></div>
     </div>
     <div class="header-controls">
       <div class="theme-toggle" id="themeToggle">
@@ -1630,7 +1630,7 @@
     <strong>How Flight History Works</strong><br><br>
     Every time you generate an OFP, the flight is saved to your history (linked to your SimBrief Pilot ID so it syncs across devices).<br><br>
     <strong>SimBrief Sync:</strong> When you enter your Pilot ID, your most recent SimBrief flight plan is automatically imported into your history — even if it was created outside this tool. This happens each time you visit the site, so your history stays up to date.<br><br>
-    When <strong>Avoid repeat routes</strong> is on, the Flight Finder will not suggest destinations you've already flown from the same departure airport. For example, if you've already flown KSAN &rarr; KDEN, that route won't appear again when departing KSAN.<br><br>
+    When <strong>Avoid repeat routes</strong> is on, the Flight Finder will not suggest destinations you've already flown from the same departure airport. For example, if you've already flown KSAN -&gt; KDEN, that route won't appear again when departing KSAN.<br><br>
     You can view, search, and manage your full flight history by clicking the <strong>clock icon</strong> in the header. Removing a flight from history will allow that route to be suggested again.<br><br>
     <em>Note: A SimBrief Pilot ID is required for history to sync across devices. Without one, history is stored locally in your browser.</em>
   </div>
@@ -4051,7 +4051,7 @@ document.querySelectorAll('.tab').forEach(tab => {
 
 function parseFR24Url(url) {
   url = url.trim();
-  // Past flight: …/data/flights/{slug}#{hex} — slug is how FR24 encodes carrier+flight in the URL (e.g. b61281 → B6 + 1281)
+  // Past flight: …/data/flights/{slug}#{hex} — slug is how FR24 encodes carrier+flight in the URL (e.g. b61281 -> B6 + 1281)
   let match = url.match(/flightradar24\.com\/data\/flights\/([a-z0-9]+)\/?(?:\?[^#]*)?#([a-f0-9]+)/i);
   if (match) return { pathSlug: match[1], flightId: match[2], type: 'historical' };
   // Past flight (current FR24): …/data/playback/{hex} — no slug, flight number comes from the API
@@ -4069,7 +4069,7 @@ function parseFR24Url(url) {
 }
 
 /**
- * Decode FR24 path segment: 3-letter ICAO + digits (asa1281, UAL123) OR 2-char IATA-ish + digits (b61281 → B6+1281, as219 → AS+219).
+ * Decode FR24 path segment: 3-letter ICAO + digits (asa1281, UAL123) OR 2-char IATA-ish + digits (b61281 -> B6+1281, as219 -> AS+219).
  */
 function decodeFr24PathSlug(slug) {
   if (!slug) return null;
@@ -4633,7 +4633,7 @@ function displayRouteSuggestions() {
       '<div class="route-info">' +
       '<div class="route-airports">' +
       '<span>' + deptCode + '</span>' +
-      '<span class="route-arrow-sm">→</span>' +
+      '<span class="route-arrow-sm">-></span>' +
       '<span>' + opt.arrival.icao + '</span>' +
       '</div>' +
       '<div class="route-name">' + (opt.arrival.name || '') + '</div>' +
@@ -4750,7 +4750,7 @@ function useSelectedRoute() {
 
   const distMsg = selected.dist ? ' (' + selected.dist.toLocaleString() + ' nm)' : '';
   showStatus('finderStatus', 'success',
-    'Route selected: <strong>' + dept + '</strong> → <strong>' + arrival.icao + '</strong> (' + (arrival.name || '') + ')' + distMsg +
+    'Route selected: <strong>' + dept + '</strong> -> <strong>' + arrival.icao + '</strong> (' + (arrival.name || '') + ')' + distMsg +
     '<br><span style="font-size:11px;opacity:0.8;">Ready to generate OFP. Review options and click Generate.</span>'
   );
 }
@@ -5403,7 +5403,7 @@ function normalizeSimbriefCruiseFL(raw) {
   return normalized;
 }
 
-/** US-flag carriers → SimBrief imperial weights (lbs). ICAO codes used when FR24 omits country. */
+/** US-flag carriers -> SimBrief imperial weights (lbs). ICAO codes used when FR24 omits country. */
 const US_AIRLINE_ICAO = new Set([
   'AAL','UAL','DAL','SWA','ASA','JBU','NKS','FFT','HAL','AAY','SCX','MXY','VXP','JTL','SNY','SIL','BTQ','WWI',
   'SKW','ENY','RPA','PDT','JIA','ASH','QXE','CPZ','GJS','UCA','AWI','KAP','EDV','LOF','ASQ',
@@ -5605,7 +5605,7 @@ function renderHistoryPage() {
     const timeStr = dt ? dt.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' }) : '';
     return `<div class="history-item">
       <div class="hi-route">
-        <div class="hi-pair"><span>${f.origin}</span><span class="arr">&rarr;</span><span>${f.destination}</span></div>
+        <div class="hi-pair"><span>${f.origin}</span><span class="arr">-&gt;</span><span>${f.destination}</span></div>
         <div class="hi-details">
           ${f.aircraft ? '<span>&#9992; ' + f.aircraft + '</span>' : ''}
           ${f.airline ? '<span>&#127970; ' + f.airline + '</span>' : ''}

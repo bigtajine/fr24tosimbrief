@@ -1,4 +1,4 @@
-# FR24 → SimBrief
+# FR24 -> SimBrief
 
 Paste a FlightRadar24 link, get a filled-in SimBrief dispatch page. No ads or trackers.
 
