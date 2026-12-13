@@ -4790,7 +4790,7 @@ function renderRouteSuggestionsMap() {
     dashArray: '8,6'
   }).addTo(routeMap);
 
-  routeMap.fitBounds(routeArcLine.getBounds(), { padding: [40, 40], maxZoom: 6 });
+  routeMap.fitBounds(routeArcLine.getBounds(), { padding: [48, 48], maxZoom: 6 });
 }
 
 function selectRouteOption(idx) {
@@ -5290,7 +5290,8 @@ const AIRPORT_COORDS = {
 
 // Leaflet rounds to whole pixels, which makes curves jagged
 L.Map.prototype.latLngToLayerPoint = function (ll) { return this.project(L.latLng(ll)).subtract(this.getPixelOrigin()); };
-L.Map.mergeOptions({ zoomAnimation: false }); // an interrupted zoom left the map half scaled after shuffle
+L.Map.mergeOptions({ zoomAnimation: false, zoomSnap: 0 }); // an interrupted zoom left the map half scaled after shuffle
+// zoomSnap 0: every route fills the frame the same way
 
 function greatCircleArc(lat1, lon1, lat2, lon2, numPoints) {
   numPoints = numPoints || 100;
@@ -5378,7 +5379,7 @@ function renderFlightMap() {
   L.marker([destLat, destLon], { icon: destIcon }).addTo(flightMap);
 
   // Fit bounds with padding
-  flightMap.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+  flightMap.fitBounds(routeLine.getBounds(), { padding: [48, 48], maxZoom: 6 });
 }
 
 function toggleOverride() {
