@@ -8,8 +8,9 @@
 <meta property="og:title" content="FR24 to SimBrief">
 <meta property="og:description" content="Convert FlightRadar24 flight data to SimBrief OFP format instantly. Fetch live flight info and generate operational flight plans.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>✈️</text></svg>">
-<title>fr24 to simbrief</title>
+<link rel="icon" href="data:,">
+<title>fr24 -> simbrief</title>
+<meta name="author" content="bigtajine">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css">
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <style>
@@ -1462,6 +1463,13 @@
   .finder-field input { padding: 4px 0 !important; }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   path.route-path { stroke: var(--text); stroke-width: 3px; stroke-opacity: 1; }
+  nav.sec .author { margin-left: auto; color: var(--text-muted); text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+  nav.sec .author:hover { color: var(--text); text-decoration: underline; }
+  .map-label { font-size: 16px !important; line-height: 24px !important; text-align: center; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  #overrideSection .status, #finderAcSelected, .route-subtitle { display: none !important; }
+  #noRepeatRow, #nrTooltip, .history-pilot-id { display: none !important; }
   .theme-btn svg { display: none; }
   .theme-btn { width: auto !important; font-size: 18px; }
   #darkBtn::after { content: "[dark]"; }
@@ -1487,6 +1495,91 @@
   .override-header::before, .options-grid .option-field::before { content: "\251C\2500"; position: absolute; left: 4px; top: 0; color: var(--text-muted); }
   .options-grid { grid-template-columns: 1fr !important; gap: 8px; }
   .options-grid .option-field:last-child::before { content: "\2514\2500"; }
+  /* help and history as terminal pages */
+  .modal-overlay, .history-overlay { background: var(--bg) !important; backdrop-filter: none !important; align-items: flex-start; overflow-y: auto; }
+  .modal, .history-container { width: 100%; max-width: 640px; max-height: none; margin: 0 auto; padding: 32px; background: none !important; border: 0 !important; border-radius: 0; overflow: visible; }
+  .modal-header, .modal-body, .history-header, .history-pilot-id, .history-search, .history-list { border: 0 !important; background: none !important; padding: 0 !important; margin: 0 0 24px !important; max-height: none; overflow: visible; }
+  .modal-header h2, .history-header h2 { font-size: 20px; font-weight: 400; }
+  .help-section { margin: 0 0 8px !important; }
+  .help-section h3 { display: block; font-size: 18px; font-weight: 400; margin: 0; color: var(--text); }
+  .help-section p, .help-section code { font-size: 15px; line-height: 22px; color: var(--text-muted); background: none; border: 0; padding: 0; word-break: break-all; }
+  .step-num { display: none; }
+  .modal-close, .history-back, .history-clear, #historyPilotSave, .hi-action { font-size: 18px !important; width: auto !important; height: auto !important; background: none !important; border: 0 !important; padding: 0 !important; color: var(--text) !important; text-decoration: underline; opacity: 1 !important; }
+  .history-header-left { display: flex; gap: 3ch; align-items: baseline; }
+  .history-pilot-row { display: flex; gap: 2ch; }
+  .history-pilot-row input { flex: 1; }
+  .history-stats { display: block; margin-bottom: 24px; }
+  .history-stat.row { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2ch; background: none; border: 0; text-align: left; }
+  .history-stat .val { font-size: 18px; font-weight: 400; }
+  .history-stat .lbl { font-size: 18px; color: var(--text-muted); }
+  .history-item { position: relative; background: none !important; border: 0 !important; border-radius: 0; margin: 0; padding: 0 0 8px calc(3ch + 4px) !important; }
+  .history-item::before { content: "\251C\2500"; position: absolute; left: 4px; top: 0; color: var(--text-muted); }
+  .history-item:last-child::before { content: "\2514\2500"; }
+  .hi-route span, .hi-details span { color: var(--text-muted); }
+  .hi-pair span { color: var(--text); }
+  .history-empty { padding: 0; text-align: left; }
+  .history-badge { position: static !important; background: none !important; color: var(--text-muted) !important; font-size: 16px; padding: 0; }
+  .history-badge:not(.hidden)::before { content: " ("; }
+  .history-badge:not(.hidden)::after { content: ")"; }
+  /* the flight card arrow is text too */
+  .route-line { background: none !important; height: auto !important; text-align: center; }
+  .route-line::after { content: "->" !important; position: static !important; border: 0 !important; color: var(--text-muted); }
+  /* one transition for everything: a 0.2s fade */
+  @keyframes fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    *, *::before, *::after { transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease !important; }
+    #fr24Tab, #finderTab, #routeSuggestions, #flightCard, #optionsCard, #generateSection, #overrideSection, .status.show, .search-dropdown.show, .modal-overlay.active, .modal-overlay.show, .modal, .history-overlay.show { animation: fade .2s ease !important; }
+  }
+  /* help and history share one header: <- back, then the title */
+  .modal-overlay { padding: 0 !important; }
+  .modal, .history-container { max-width: 640px !important; margin: 0 auto !important; padding: 32px !important; }
+  .modal-header, .history-header-left { display: flex !important; justify-content: flex-start !important; align-items: baseline; gap: 3ch; }
+  .modal-header h2, .history-header h2 { margin: 0; font-size: 20px !important; line-height: 28px; }
+  .modal-close, .history-back { margin: 0 !important; line-height: 28px; }
+  /* route header: code -> code on one line, names and flight number on the next */
+  .route-display { display: grid !important; grid-template-columns: 1fr auto 1fr; column-gap: 2ch; align-items: start; padding-left: 0 !important; }
+  .route-display > * { min-width: 0; text-align: center; }
+  .route-arrow { display: flex !important; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; max-width: none; margin: 0; }
+  .airport-code, .route-line { line-height: 36px !important; }
+  .route-line { margin: 0; }
+  .airport-name, .flight-number { font-size: 14px !important; line-height: 20px; margin: 4px 0 0; max-width: none; color: var(--text-muted); font-weight: 400; }
+  .flight-number { margin: 0; }
+  /* one route per line: [x] -> icao  city ........ nm  time */
+  .route-list { display: block; }
+  .route-option, .route-option.selected { display: flex !important; align-items: baseline; gap: 2ch; min-height: 0; line-height: 28px; font-size: 16px; cursor: pointer; }
+  .route-option::before { font-size: 20px; }
+  .route-option *, .route-option.selected, .route-option.selected * { text-decoration: none !important; font-size: 16px; line-height: 28px; margin: 0; }
+  .route-info { display: flex; gap: 2ch; flex: 1; min-width: 0; align-items: baseline; }
+  .route-airports { display: flex; gap: 1ch; white-space: pre; }
+  .route-airports > span:first-child { display: none; }
+  .route-airports::before { content: "[ ]"; }
+  .route-option.selected .route-airports::before { content: "[x]"; }
+  .route-name { flex: 1; min-width: 0; }
+  .route-meta { display: flex; gap: 2ch; white-space: nowrap; }
+  .route-distance { min-width: 8ch; text-align: right; }
+  .route-time { min-width: 7ch; text-align: right; }
+  .route-option:not(.selected) * { color: var(--text-muted) !important; }
+  .route-option.selected * { color: var(--text) !important; }
+  .route-actions { display: flex; justify-content: flex-start; gap: 3ch; margin-top: 16px; padding: 0; }
+  .route-actions button { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; }
+  /* maps sit in the tree like every other row */
+  #mapContainer { position: relative; overflow: visible !important; margin: 8px 0 8px calc(3ch + 4px) !important; }
+  #mapContainer::before { content: "\251C\2500"; position: absolute; left: calc(-3ch); top: 0; color: var(--text-muted); }
+  #routeSuggestionsMap { margin: 0 0 12px calc(3ch + 4px); width: auto !important; }
+  .override-section { margin-top: 0 !important; padding-top: 0 !important; }
+  /* Laws of UX: readable muted text, 44px targets (Fitts), one standout action (Von Restorff) */
+  :root, [data-theme="dark"] { --text-muted: #8f8f8f; }
+  [data-theme="light"] { --text-muted: #636363; }
+  .tab, .theme-btn, #fetchBtn, nav button, .modal-close, .history-back, .route-actions button, .finder-random-btn, #applyFinderBtn, .btn-primary { position: relative; }
+  .tab::after, nav button::after, .modal-close::after, .history-back::after, #fetchBtn::before, .route-actions button::after, .btn-primary::before { content: ""; position: absolute; inset: -8px -6px; min-height: 44px; }
+  .route-option { min-height: 36px !important; align-items: center !important; }
+  #generateBtn { font-weight: 700 !important; font-size: 24px !important; min-height: 44px; }
+  #generateBtn::before { content: "> "; }
+  /* options continue the tree without the container gap */
+  #optionsCard { margin-top: -32px !important; }
+  .override-header { margin-bottom: 0 !important; }
+  #optionsCard .options-grid { margin-top: 0 !important; }
+  #optionsCard .more { margin-top: 0 !important; }
 </style>
 </head>
 <body>
@@ -1494,10 +1587,6 @@
   <!-- Header -->
   <header>
     <div class="logo">
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-        <rect width="28" height="28" rx="6" fill="var(--accent)"/>
-        <path d="M7 17.5L14 7L16 13L21 14.5L14 21L12 15L7 17.5Z" fill="white" opacity="0.9"/>
-      </svg>
       <div><h1>FR24 <span>-&gt;</span> SimBrief</h1></div>
     </div>
     <div class="header-controls">
@@ -1516,73 +1605,73 @@
   <div class="modal-overlay" id="helpModal">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="helpTitle">How to use: FR24 Link</h2>
-        <button class="modal-close" onclick="toggleHelp()">&times;</button>
+        <button class="modal-close" onclick="toggleHelp()">&lt;- back</button>
+        <h2 id="helpTitle">/help</h2>
       </div>
       <div class="modal-body">
 
         <!-- FR24 Help -->
         <div id="helpFr24">
-          <div class="help-section">
-            <h3><span class="step-num">1</span> Copy a flight link</h3>
-            <p>On flightradar24.com, open a live flight and copy the URL: <code style="color:var(--accent);font-size:12px;">flightradar24.com/UAL123/3a4b5c6d</code></p>
+          <div class="help-section row">
+            <h3>Copy a flight link</h3>
+            <p>On flightradar24.com, open a live flight and copy the URL: <code>flightradar24.com/UAL123/3a4b5c6d</code></p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">2</span> Or use a past flight</h3>
-            <p>Open the flight number's history, press Play on a date and copy that URL: <code style="color:var(--accent);font-size:12px;">flightradar24.com/data/playback/3edadac6</code>. The history list page itself will not work, and very old flights may have no data.</p>
+          <div class="help-section row">
+            <h3>Or use a past flight</h3>
+            <p>Open the flight number's history, press Play on a date and copy that URL: <code>flightradar24.com/data/playback/3edadac6</code>. The history list page itself will not work, and very old flights may have no data.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">3</span> Fetch</h3>
+          <div class="help-section row">
+            <h3>Fetch</h3>
             <p>Paste the link and click <strong>Fetch</strong>.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">4</span> Change the aircraft (optional)</h3>
+          <div class="help-section row">
+            <h3>Change the aircraft (optional)</h3>
             <p>Turn on <strong>Override aircraft type</strong> and search by ICAO code or name.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">5</span> Set options (optional)</h3>
-            <p>Blank fields are calculated by SimBrief. A Pilot ID applies your saved weight and fuel settings and is remembered.</p>
+          <div class="help-section row">
+            <h3>Set options (optional)</h3>
+            <p>Blank fields are calculated by SimBrief.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">6</span> Generate</h3>
+          <div class="help-section row end">
+            <h3>Generate</h3>
             <p><strong>Generate OFP via SimBrief</strong> opens dispatch with the fields filled in.</p>
           </div>
         </div>
 
         <!-- Flight Finder Help -->
         <div id="helpFinder" class="hidden">
-          <div class="help-section">
-            <h3><span class="step-num">1</span> Airline (optional)</h3>
+          <div class="help-section row">
+            <h3>Airline (optional)</h3>
             <p>Search by name, ICAO or IATA. Destinations then come from that airline's routes.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">2</span> Aircraft</h3>
+          <div class="help-section row">
+            <h3>Aircraft</h3>
             <p>Search by ICAO code or name. Its range limits the destinations.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">3</span> Departure</h3>
+          <div class="help-section row">
+            <h3>Departure</h3>
             <p>Enter an ICAO code or click <strong>Random</strong>.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">4</span> Flight length</h3>
+          <div class="help-section row">
+            <h3>Flight length</h3>
             <p>Short (under 2h), Medium (2 to 5h), Long (over 5h) or Any.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">5</span> Find routes</h3>
+          <div class="help-section row">
+            <h3>Find routes</h3>
             <p>Pick one of 4 suggestions, or click Shuffle for new ones.</p>
           </div>
 
-          <div class="help-section">
-            <h3><span class="step-num">6</span> Generate</h3>
+          <div class="help-section row end">
+            <h3>Generate</h3>
             <p>Set any OFP options, then click <strong>Generate OFP via SimBrief</strong>.</p>
           </div>
         </div>
@@ -1797,6 +1886,7 @@
         <span id="historyBadge" class="history-badge hidden">0</span>
       </button>
       <button class="help-btn" id="helpBtn" onclick="toggleHelp()" title="Help"><span class="btn-label">Help</span></button>
+      <a class="author" href="https://github.com/bigtajine" target="_blank" rel="noopener">made by bigtajine</a>
   </nav>
 </div>
 
@@ -4000,7 +4090,7 @@ function syncHelpToTab(mode) {
   document.getElementById('helpFr24').classList.toggle('hidden', mode !== 'fr24');
   document.getElementById('helpFinder').classList.toggle('hidden', mode !== 'finder');
   document.getElementById('helpTitle').textContent =
-    mode === 'finder' ? 'How to use: Flight Finder' : 'How to use: FR24 Link';
+    mode === 'finder' ? '/help' : '/help';
 }
 
 function toggleHelp() {
@@ -4020,9 +4110,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 let routesOpen = false;
+const tabCache = {}; // each tab keeps its own flight
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     if (tab.classList.contains('active')) return;
+    const leaving = document.querySelector('.tab.active').dataset.tab;
+    tabCache[leaving] = { data: flightData, shown: !document.getElementById('flightCard').classList.contains('hidden') };
     // a flight loaded on one tab must not show on the other; route suggestions come back with the finder
     const routes = document.getElementById('routeSuggestions');
     if (tab.dataset.tab === 'fr24') routesOpen = !routes.classList.contains('hidden');
@@ -4046,6 +4139,9 @@ document.querySelectorAll('.tab').forEach(tab => {
     // Show no-repeat toggle only on finder tab
     document.getElementById('noRepeatRow').classList.toggle('hidden', mode !== 'finder');
     if (mode !== 'finder') document.getElementById('nrTooltip').classList.remove('show');
+    const cached = tabCache[mode];
+    flightData = cached ? cached.data : null;
+    if (cached?.shown) displayFlight();
   });
 });
 
@@ -4088,6 +4184,7 @@ function decodeFr24PathSlug(slug) {
 }
 
 function showStatus(id, type, msg) {
+  if (type === 'success') return hideStatus(id); // no success chatter
   const el = document.getElementById(id);
   el.className = `status show ${type}`;
   el.innerHTML = msg;
@@ -4122,12 +4219,20 @@ async function loadRouteByCallsign(slug) {
   }
 }
 
+// a new flight starts with blank options
+function wipeOptions() {
+  ['altnAirport', 'costIndex', 'cruiseFL', 'paxCount', 'aircraftSearch'].forEach(id => document.getElementById(id).value = '');
+  if (overrideEnabled) toggleOverride();
+}
+
 async function fetchFlight() {
   const link = document.getElementById('fr24Link').value.trim();
   if (!link) {
     showStatus('fetchStatus', 'error', 'Enter a flight number or a FlightRadar24 link');
     return;
   }
+
+  wipeOptions();
 
   // a bare flight number or callsign (AS219, UAL123) needs no FR24 link
   const typed = link.replace(/\s+/g, '');
@@ -4138,7 +4243,7 @@ async function fetchFlight() {
 
   const parsed = parseFR24Url(link);
   if (!parsed) {
-    showStatus('fetchStatus', 'error', 'Invalid FR24 link format. Paste a flight page URL (<code style="font-size:11px;">…/CALLSIGN/&lt;hex&gt;</code> or <code style="font-size:11px;">…/data/playback/&lt;hex&gt;</code>).');
+    showStatus('fetchStatus', 'error', 'Invalid FR24 link format. Paste a flight page URL (<code>…/CALLSIGN/&lt;hex&gt;</code> or <code>…/data/playback/&lt;hex&gt;</code>).');
     return;
   }
 
@@ -4663,43 +4768,26 @@ function renderRouteSuggestionsMap() {
   if (!routeMap) {
     routeMap = L.map('routeSuggestionsMap', {
       zoomControl: false,
-      attributionControl: true
+      attributionControl: false,
     }).setView([36, -88], 4);
     plainMap(routeMap);
   }
 
-  const originIcon = L.divIcon({
-    className:'',
-    html:'<div class="origin-dot"></div>',
-    iconSize:[12,12],
-    iconAnchor:[6,6]
-  });
-  L.marker([deptCoords[0], deptCoords[1]], { icon: originIcon }).addTo(routeMap);
-
   routeDestMarkers.forEach(m => routeMap.removeLayer(m));
   routeDestMarkers = [];
 
-  routeOptions.forEach((opt, idx) => {
-    const coords = AIRPORT_COORDS[opt.arrival.icao];
-    if (!coords) return;
-
-    const isSelected = idx === selectedRouteIdx;
-    const dimClass = isSelected ? '' : ' dim';
-    const destIcon = L.divIcon({
-      className:'',
-      html:'<div class="dest-dot' + dimClass + '"></div>',
-      iconSize:[isSelected ? 12 : 9, isSelected ? 12 : 9],
-      iconAnchor:[isSelected ? 6 : 4.5, isSelected ? 6 : 4.5],
-    });
-    const marker = L.marker([coords[0], coords[1]], { icon: destIcon }).addTo(routeMap);
-    marker.on('click', () => selectRouteOption(idx));
-    routeDestMarkers.push(marker);
+  // same markers and labels as the flight map
+  [[dept, deptCoords], [selectedDest.arrival.icao, selectedCoords]].forEach(([icao, at]) => {
+    const label = L.divIcon({ className: 'map-label', html: icao, iconSize: [64, 24], iconAnchor: [32, -8] });
+    routeDestMarkers.push(L.marker(at, { icon: label }).addTo(routeMap));
+    const dot = L.circleMarker(at, { radius: 7, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 });
+    routeDestMarkers.push(dot.addTo(routeMap));
   });
 
   if (routeArcLine) routeMap.removeLayer(routeArcLine);
   const arcPoints = greatCircleArc(deptCoords[0], deptCoords[1], selectedCoords[0], selectedCoords[1], 100);
   routeArcLine = L.polyline(arcPoints, {
-    color: '#888', className: 'route-path',
+    color: '#888', className: 'route-path', smoothFactor: 0,
     weight: 2.5,
     opacity: 0.8,
     dashArray: '8,6'
@@ -4720,6 +4808,7 @@ function selectRouteOption(idx) {
 }
 
 function useSelectedRoute() {
+  wipeOptions();
   if (!routeOptions[selectedRouteIdx]) return;
 
   const selected = routeOptions[selectedRouteIdx];
@@ -5204,6 +5293,9 @@ const AIRPORT_COORDS = {
   LTBR:[40.2333,29.0092],
 };
 
+// Leaflet rounds to whole pixels, which makes curves jagged
+L.Map.prototype.latLngToLayerPoint = function (ll) { return this.project(L.latLng(ll)).subtract(this.getPixelOrigin()); };
+
 function greatCircleArc(lat1, lon1, lat2, lon2, numPoints) {
   numPoints = numPoints || 100;
   var toRad = Math.PI / 180;
@@ -5259,7 +5351,7 @@ function renderFlightMap() {
 
   flightMap = L.map('flightMap', {
     zoomControl: false,
-    attributionControl: true,
+    attributionControl: false,
     scrollWheelZoom: false,
     dragging: true,
     doubleClickZoom: false,
@@ -5270,18 +5362,18 @@ function renderFlightMap() {
   // Great circle route
   var arcPoints = greatCircleArc(origLat, origLon, destLat, destLon, 100);
   var routeLine = L.polyline(arcPoints, {
-    color: '#888', className: 'route-path',
+    color: '#888', className: 'route-path', smoothFactor: 0,
     weight: 2.5,
     opacity: 0.8,
     dashArray: '8,6',
   }).addTo(flightMap);
 
   // Airport markers
-  var origIcon = L.divIcon({ className: 'map-label', html: flightData.origin, iconSize: [50, 16], iconAnchor: [25, -6] });
-  var destIcon = L.divIcon({ className: 'map-label', html: flightData.destination, iconSize: [50, 16], iconAnchor: [25, -6] });
+  var origIcon = L.divIcon({ className: 'map-label', html: flightData.origin, iconSize: [64, 24], iconAnchor: [32, -8] });
+  var destIcon = L.divIcon({ className: 'map-label', html: flightData.destination, iconSize: [64, 24], iconAnchor: [32, -8] });
 
-  L.circleMarker([origLat, origLon], { radius: 5, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 }).addTo(flightMap);
-  L.circleMarker([destLat, destLon], { radius: 5, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 }).addTo(flightMap);
+  L.circleMarker([origLat, origLon], { radius: 7, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 }).addTo(flightMap);
+  L.circleMarker([destLat, destLon], { radius: 7, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 }).addTo(flightMap);
 
   L.marker([origLat, origLon], { icon: origIcon }).addTo(flightMap);
   L.marker([destLat, destLon], { icon: destIcon }).addTo(flightMap);
@@ -5471,7 +5563,7 @@ function generateOFP() {
   if (altn) params.set('altn', altn);
 
   const ci = document.getElementById('costIndex').value.trim();
-  if (ci) params.set('civalue', ci);
+  params.set('civalue', ci || 'AUTO');
 
   const fl = normalizeSimbriefCruiseFL(document.getElementById('cruiseFL').value);
   if (fl) params.set('fl', fl);
@@ -5607,14 +5699,14 @@ function renderHistoryPage() {
       <div class="hi-route">
         <div class="hi-pair"><span>${f.origin}</span><span class="arr">-&gt;</span><span>${f.destination}</span></div>
         <div class="hi-details">
-          ${f.aircraft ? '<span>&#9992; ' + f.aircraft + '</span>' : ''}
-          ${f.airline ? '<span>&#127970; ' + f.airline + '</span>' : ''}
+          ${f.aircraft ? '<span>' + f.aircraft + '</span>' : ''}
+          ${f.airline ? '<span>' + f.airline + '</span>' : ''}
           ${f.source === 'fr24' ? '<span style="color:var(--warning);">FR24</span>' : f.source === 'simbrief' ? '<span style="color:var(--success);">SimBrief</span>' : '<span style="color:var(--accent);">Finder</span>'}
         </div>
       </div>
       <div class="hi-date">${dateStr}<br><span style="opacity:0.6;">${timeStr}</span></div>
       <div class="hi-actions">
-        <button class="hi-action del" onclick="deleteHistoryItem(${f.id})" title="Remove">&#128465;</button>
+        <button class="hi-action del" onclick="deleteHistoryItem(${f.id})" title="Remove">remove</button>
       </div>
     </div>`;
   }).join('');
@@ -5728,7 +5820,7 @@ function getFlownRoutes() {
 
 // Init history on page load
 (function initHistory() {
-  noRepeatEnabled = localStorage.getItem('noRepeatEnabled') === '1';
+  noRepeatEnabled = false; // the toggle is hidden
   document.getElementById('noRepeatToggle').classList.toggle('on', noRepeatEnabled);
   const pilotId = getHistoryPilotId();
   if (pilotId) {
@@ -5764,34 +5856,31 @@ document.querySelectorAll('[role="switch"]').forEach(el => {
   <div class="history-container">
     <div class="history-header">
       <div class="history-header-left">
-        <button class="history-back" onclick="closeHistory()">&larr; Back</button>
-        <h2>Flight History</h2>
+        <button class="history-back" onclick="closeHistory()">&lt;- back</button>
+        <h2>/history</h2>
       </div>
-      <button class="history-clear" onclick="clearHistory()">Clear All</button>
+      <button class="history-clear" onclick="clearHistory()">clear all</button>
     </div>
     <div class="history-pilot-id">
       <label for="historyPilotId">SimBrief Pilot ID</label>
       <div class="history-pilot-row">
-        <input type="text" id="historyPilotId" placeholder="Enter your Pilot ID for cross-device sync" spellcheck="false" autocomplete="off">
+        <input type="text" id="historyPilotId" aria-label="SimBrief Pilot ID" spellcheck="false" autocomplete="off">
         <button class="history-pilot-save" id="historyPilotSave" onclick="saveHistoryPilotId()">Save</button>
       </div>
-      <div class="history-pilot-note">Your history syncs across devices when a Pilot ID is set. Find it in your <a href="https://www.simbrief.com/system/profile.php#settings" target="_blank" rel="noopener" style="color:var(--accent);">SimBrief account settings</a>.</div>
-    </div>
+          </div>
     <div class="history-stats">
-      <div class="history-stat"><div class="val" id="hStatTotal">0</div><div class="lbl">Flights</div></div>
-      <div class="history-stat"><div class="val" id="hStatRoutes">0</div><div class="lbl">Unique Routes</div></div>
-      <div class="history-stat"><div class="val" id="hStatAirports">0</div><div class="lbl">Airports</div></div>
+      <div class="history-stat row"><div class="val" id="hStatTotal">0</div><div class="lbl">Flights</div></div>
+      <div class="history-stat row"><div class="val" id="hStatRoutes">0</div><div class="lbl">Unique Routes</div></div>
+      <div class="history-stat row end"><div class="val" id="hStatAirports">0</div><div class="lbl">Airports</div></div>
     </div>
     <div class="history-search">
-      <input type="text" id="historySearchInput" placeholder="Search by airport, airline, or aircraft..." oninput="filterHistory()">
+      <input type="text" id="historySearchInput" placeholder="search" oninput="filterHistory()">
     </div>
     <div class="history-list" id="historyList"></div>
     <div class="history-empty hidden" id="historyEmpty">
-      <div class="icon">&#9992;&#65039;</div>
-      <p>No flights yet. Generate an OFP to start building your history.</p>
+      <p>no flights yet</p>
     </div>
-    <div class="history-note">Flight history is linked to your SimBrief Pilot ID for cross-device sync.</div>
-  </div>
+      </div>
 </div>
 
 </body>
