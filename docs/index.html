@@ -3944,8 +3944,16 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+let routesOpen = false;
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
+    if (tab.classList.contains('active')) return;
+    // a flight loaded on one tab must not show on the other; route suggestions come back with the finder
+    const routes = document.getElementById('routeSuggestions');
+    if (tab.dataset.tab === 'fr24') routesOpen = !routes.classList.contains('hidden');
+    routes.classList.toggle('hidden', tab.dataset.tab === 'fr24' || !routesOpen);
+    ['flightCard', 'optionsCard', 'generateSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['fetchStatus', 'genStatus'].forEach(hideStatus);
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     const mode = tab.dataset.tab;
