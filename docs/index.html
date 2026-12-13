@@ -1526,7 +1526,7 @@
   @keyframes fade { from { opacity: 0; } }
   @media (prefers-reduced-motion: no-preference) {
     *, *::before, *::after { transition: color .2s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease !important; }
-    #fr24Tab, #finderTab, #routeSuggestions, #flightCard, #optionsCard, #generateSection, #overrideSection, .status.show, .search-dropdown.show, .modal-overlay.active, .modal-overlay.show, .modal, .history-overlay.show { animation: fade .2s ease !important; }
+    .container > header, .container > .tabs, .container > nav, #fr24Tab, #finderTab, #routeSuggestions, #flightCard, #optionsCard, #generateSection, #overrideSection, .status.show, .search-dropdown.show, .modal-overlay.active, .modal-overlay.show, .modal, .history-overlay.show { animation: fade .2s ease !important; }
   }
   /* help and history share one header: <- back, then the title */
   .modal-overlay { padding: 0 !important; }
@@ -4773,8 +4773,9 @@ function renderRouteSuggestionsMap() {
   routeDestMarkers.forEach(m => routeMap.removeLayer(m));
   routeDestMarkers = [];
 
+  const arcPoints = greatCircleArc(deptCoords[0], deptCoords[1], selectedCoords[0], selectedCoords[1], 100);
   // same markers and labels as the flight map
-  [[dept, deptCoords], [selectedDest.arrival.icao, selectedCoords]].forEach(([icao, at]) => {
+  [[dept, arcPoints[0]], [selectedDest.arrival.icao, arcPoints[arcPoints.length - 1]]].forEach(([icao, at]) => {
     const label = L.divIcon({ className: 'map-label', html: icao, iconSize: [64, 24], iconAnchor: [32, -8] });
     routeDestMarkers.push(L.marker(at, { icon: label }).addTo(routeMap));
     const dot = L.circleMarker(at, { radius: 7, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 });
@@ -4782,7 +4783,6 @@ function renderRouteSuggestionsMap() {
   });
 
   if (routeArcLine) routeMap.removeLayer(routeArcLine);
-  const arcPoints = greatCircleArc(deptCoords[0], deptCoords[1], selectedCoords[0], selectedCoords[1], 100);
   routeArcLine = L.polyline(arcPoints, {
     color: '#888', className: 'route-path', smoothFactor: 0,
     weight: 2.5,
@@ -4790,10 +4790,7 @@ function renderRouteSuggestionsMap() {
     dashArray: '8,6'
   }).addTo(routeMap);
 
-  routeMap.fitBounds([
-    [deptCoords[0], deptCoords[1]],
-    [selectedCoords[0], selectedCoords[1]]
-  ], { padding: [40, 40], maxZoom: 6 });
+  routeMap.fitBounds(routeArcLine.getBounds(), { padding: [40, 40], maxZoom: 6 });
 }
 
 function selectRouteOption(idx) {
@@ -4978,7 +4975,8 @@ let flightMap = null;
 const countries = fetch('vendor/countries.json').then(r => r.json());
 function plainMap(map) {
   map.createPane('land').style.zIndex = 200; // under the route
-  countries.then(d => L.geoJSON(d, { pane: 'land', interactive: false, style: { className: 'land' } }).addTo(map));
+  countries.then(d => [-360, 0, 360].forEach(dx => L.geoJSON(d, { pane: 'land', interactive: false, style: { className: 'land' },
+    coordsToLatLng: c => L.latLng(c[1], c[0] + dx) }).addTo(map)));
 }
 
 // Major airport coordinates for manual entry fallback
@@ -5314,6 +5312,7 @@ function greatCircleArc(lat1, lon1, lat2, lon2, numPoints) {
     var z = A * Math.sin(p1.lat) + B * Math.sin(p2.lat);
     var lat = Math.atan2(z, Math.sqrt(x * x + y * y)) * toDeg;
     var lon = Math.atan2(y, x) * toDeg;
+    if (points.length) lon += 360 * Math.round((points[points.length - 1][1] - lon) / 360);
     points.push([lat, lon]);
   }
   return points;
@@ -5367,6 +5366,8 @@ function renderFlightMap() {
   }).addTo(flightMap);
 
   // Airport markers
+  [origLat, origLon] = arcPoints[0];
+  [destLat, destLon] = arcPoints[arcPoints.length - 1];
   var origIcon = L.divIcon({ className: 'map-label', html: flightData.origin, iconSize: [64, 24], iconAnchor: [32, -8] });
   var destIcon = L.divIcon({ className: 'map-label', html: flightData.destination, iconSize: [64, 24], iconAnchor: [32, -8] });
 
