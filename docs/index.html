@@ -5292,6 +5292,7 @@ const AIRPORT_COORDS = {
 
 // Leaflet rounds to whole pixels, which makes curves jagged
 L.Map.prototype.latLngToLayerPoint = function (ll) { return this.project(L.latLng(ll)).subtract(this.getPixelOrigin()); };
+L.Map.mergeOptions({ zoomAnimation: false }); // an interrupted zoom left the map half scaled after shuffle
 
 function greatCircleArc(lat1, lon1, lat2, lon2, numPoints) {
   numPoints = numPoints || 100;
