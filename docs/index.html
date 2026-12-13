@@ -9,7 +9,7 @@
 <meta property="og:description" content="Convert FlightRadar24 flight data to SimBrief OFP format instantly. Fetch live flight info and generate operational flight plans.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>✈️</text></svg>">
-<title>FR24 to SimBrief</title>
+<title>fr24 to simbrief</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.min.css">
 <script src="vendor/leaflet/leaflet.min.js"></script>
 <style>
@@ -488,7 +488,9 @@
     height: 260px;
     background: var(--bg-input);
   }
-  [data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+  /* SimBrief map colours, made from plain OSM tiles */
+  .leaflet-tile-pane { filter: url(#simbrief-light); }
+  [data-theme="dark"] .leaflet-tile-pane { filter: grayscale(1) invert(1); }
   .map-label {
     font-size: 11px;
     font-weight: 700;
@@ -1401,7 +1403,8 @@
   /* copied from links.sistilli.dev */
   :root, [data-theme="dark"] { --bg:#171717; --bg-card:#171717; --bg-input:#171717; --border:#404040; --text:#e5e5e5; --text-muted:#737373; --faint:#525252; --accent:#e5e5e5; --accent-hover:#fff; --accent-bg:transparent; --on-accent:#171717; --shadow:none; }
   [data-theme="light"] { --bg:#f5f5f5; --bg-card:#f5f5f5; --bg-input:#f5f5f5; --border:#d4d4d4; --text:#262626; --text-muted:#737373; --faint:#a3a3a3; --accent:#262626; --accent-hover:#000; --accent-bg:transparent; --on-accent:#f5f5f5; }
-  body, body * { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important; box-shadow: none !important; letter-spacing: 0 !important; text-transform: none !important; }
+  body, body * { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important; box-shadow: none !important; letter-spacing: 0 !important; text-transform: lowercase !important; }
+  input::placeholder { text-transform: lowercase; }
   body { background: var(--bg) !important; color: var(--text); font-size: 20px; line-height: 28px; padding: 32px; }
   .container { max-width: 576px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 32px; }
   .container > * { margin: 0 !important; }
@@ -1449,9 +1452,26 @@
   .no-repeat-row, .nr-tooltip { background: none !important; border: 0 !important; }
   .status, .status * { background: none !important; border: 0 !important; color: var(--text-muted) !important; }
   .no-repeat-row label { flex: 1; }
+  /* Laws of UX: bigger targets (Fitts), one obvious action (Von Restorff), labels sit with their field (Proximity) */
+  .tabs .tab, nav.sec .help-btn, .theme-btn, .length-btn, .more summary, .btn-random { min-height: 44px; }
+  .btn-primary, .btn-generate { background: var(--text) !important; color: var(--bg) !important; text-decoration: none !important; padding: 8px 2ch !important; min-height: 44px; justify-content: center; }
+  .btn-primary.row, .btn-generate.row { background: none !important; }
+  .btn-primary.row, .btn-generate.row { color: var(--text) !important; font-weight: 700 !important; text-decoration: underline !important; padding: 8px 0 8px calc(3ch + 4px) !important; }
+  .btn-primary.row::before, .btn-generate.row::before { top: 8px; }
+  .finder-field.row { margin-bottom: 16px !important; }
+  .finder-field input { padding: 4px 0 !important; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  path.route-path { stroke: var(--text); stroke-width: 3px; stroke-opacity: 1; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="simbrief-light" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0 .05 .1 .15 .2 .25 .3 .35 .53 .97 1"/>
+    <feFuncG type="table" tableValues="0 .07 .14 .21 .28 .35 .42 .5 .81 .99 1"/>
+    <feFuncB type="table" tableValues="0 .09 .18 .27 .36 .45 .54 .65 .98 .78 1"/>
+  </feComponentTransfer></filter></svg>
 <div class="container">
   <!-- Header -->
   <header>
@@ -1556,8 +1576,8 @@
 
   <!-- Input Mode Tabs -->
   <div class="tabs">
-    <button class="tab active" data-tab="fr24">link</button>
-    <button class="tab" data-tab="finder">find</button>
+    <button class="tab active" data-tab="fr24">flight link</button>
+    <button class="tab" data-tab="finder">find a route</button>
   </div>
 
   <!-- FR24 Link Input -->
@@ -4660,7 +4680,7 @@ function renderRouteSuggestionsMap() {
   if (routeArcLine) routeMap.removeLayer(routeArcLine);
   const arcPoints = greatCircleArc(deptCoords[0], deptCoords[1], selectedCoords[0], selectedCoords[1], 100);
   routeArcLine = L.polyline(arcPoints, {
-    color: '#808080',
+    color: '#888', className: 'route-path',
     weight: 2.5,
     opacity: 0.8,
     dashArray: '8,6'
@@ -5227,7 +5247,7 @@ function renderFlightMap() {
   // Great circle route
   var arcPoints = greatCircleArc(origLat, origLon, destLat, destLon, 100);
   var routeLine = L.polyline(arcPoints, {
-    color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    color: '#888', className: 'route-path',
     weight: 2.5,
     opacity: 0.8,
     dashArray: '8,6',
@@ -5237,8 +5257,8 @@ function renderFlightMap() {
   var origIcon = L.divIcon({ className: 'map-label', html: flightData.origin, iconSize: [50, 16], iconAnchor: [25, -6] });
   var destIcon = L.divIcon({ className: 'map-label', html: flightData.destination, iconSize: [50, 16], iconAnchor: [25, -6] });
 
-  L.circleMarker([origLat, origLon], { radius: 5, color: '#fff', fillColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), fillOpacity: 1, weight: 2 }).addTo(flightMap);
-  L.circleMarker([destLat, destLon], { radius: 5, color: '#fff', fillColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), fillOpacity: 1, weight: 2 }).addTo(flightMap);
+  L.circleMarker([origLat, origLon], { radius: 5, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 }).addTo(flightMap);
+  L.circleMarker([destLat, destLon], { radius: 5, color: 'var(--bg)', fillColor: 'var(--text)', fillOpacity: 1, weight: 2 }).addTo(flightMap);
 
   L.marker([origLat, origLon], { icon: origIcon }).addTo(flightMap);
   L.marker([destLat, destLon], { icon: destIcon }).addTo(flightMap);
